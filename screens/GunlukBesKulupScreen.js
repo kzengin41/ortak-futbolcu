@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Share, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -72,7 +73,7 @@ export default function GunlukBesKulupScreen({ onExit, onExitSilent }) {
   }
 
   async function paylas() {
-    try { await Share.share({ message: besKulupPaylasim(bulmaca.no, tahminler, bulmaca.kulupler) }); } catch (e) {}
+    try { await Share.share({ message: paylasimaEkle(besKulupPaylasim(bulmaca.no, tahminler, bulmaca.kulupler)) }); } catch (e) {}
   }
 
   if (!bulmaca) {

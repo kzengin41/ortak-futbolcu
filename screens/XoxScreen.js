@@ -37,7 +37,7 @@ import { unlockPlayer } from "../lib/pokedex";
 import { recordRound } from "../lib/stats";
 import { addXP, XP_MAC_GALIBIYETI, XP_MAC_MAGLUBIYETI } from "../lib/profile";
 import {
-  izgaraUret, zorlukAyari10, baslangicDurumu, IZGARA_TURLERI, basariVerisiVarMi, calinabilirMi, CALMA_HAKKI, CALMA_KURALLARI, calmaKuraliCoz, ARDISIK_BASARISIZ_SINIR,
+  izgaraUret, zorlukAyari10, baslangicDurumu, TEKRAR_SECENEKLERI, IZGARA_TURLERI, basariVerisiVarMi, calinabilirMi, CALMA_HAKKI, CALMA_KURALLARI, calmaKuraliCoz, ARDISIK_BASARISIZ_SINIR,
   kosulTuru, kosulEtiketi, kosulBayragi, kosulIkonu, aksiyonuIsle, hucreCevaplari, kareTukendiMi,
   cpuHucreSec, cpuCevapSec, sonucMetni, ZORLUKLAR, VARSAYILAN_ZORLUK, X, O,
 } from "../lib/gridGame";
@@ -122,6 +122,8 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
   const [calma, setCalma] = useState("kapali");
   // Paket 42 — tahta çizgisiz dolarsa berabere; açıksa bir kez yeni ızgarayla uzatma.
   const [uzatma, setUzatma] = useState(false);
+  // Paket 49 — bir futbolcu maçta bir kez (varsayılan kapalı).
+  const [tekKullanim, setTekKullanim] = useState(false);
   const xoxAyar = useMemo(() => zorlukAyari10(zorluk), [zorluk]);
   const [inputMode, setInputMode] = useState("keyboard");
   const [basladi, setBasladi] = useState(false);
@@ -160,6 +162,7 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
     calmaYuklendi.current = true;
     if (k.calmaKurali != null) setCalma(calmaKuraliCoz(k.calmaKurali));
     if (typeof k.uzatma === "boolean") setUzatma(k.uzatma);
+    if (typeof k.tekKullanim === "boolean") setTekKullanim(k.tekKullanim);
   }, [appSettings]);
   const sesOnayiAcik = appSettings?.voiceConfirm !== false;
 
@@ -200,13 +203,13 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
       if (!izgara) { setUretilemedi(true); setHazirlaniyor(false); return; }
       // veriSeti veriliyor: dokuz karenin cevapları bir kez hesaplanıp durumda
       // saklanıyor (bkz. lib/gridGame.js baslangicDurumu).
-      setDurum(baslangicDurumu(izgara, X, PLAYERS, { calma: calma === "hak", katlama: calma === "katlama", uzatma }));
+      setDurum(baslangicDurumu(izgara, X, PLAYERS, { calma: calma === "hak", katlama: calma === "katlama", uzatma, tekKullanim }));
       setGirdi("");
       setGeriBildirim(null);
       setHazirlaniyor(false);
       setBasladi(true);
     }, 40);
-  }, [xoxAyar, izgaraTuru, eslesme.derlenmis, calma, uzatma]);
+  }, [xoxAyar, izgaraTuru, eslesme.derlenmis, calma, uzatma, tekKullanim]);
 
   // --- Paket 42: uzatma — tahta çizgisiz doldu, yeni ızgara (eski takımlar hariç) --
   useEffect(() => {
@@ -331,7 +334,8 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
       setGeriBildirim({ anahtar: Date.now() + Math.random(),
         correct: false,
         seri: !cpuHamlesi && !h.ayniIsim,
-        message: h.ayniIsim
+        message: h.kullanildi ? _t("Bu futbolcu bu maçta zaten kullanıldı")
+          : h.ayniIsim
           ? (durum && durum.katlama ? _t("Bu karede o isim zaten söylendi") : _t("Çalmak için FARKLI bir futbolcu gerekir"))
           : cpuHamlesi ? _t("{0} bilemedi: {1}", [kisaAd(karakter), h.metin]) : _t("Bu futbolcu bu ikilide oynamadı"),
       });
@@ -428,8 +432,8 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
     kurulumaDon: () => setBasladi(false),
   });
   useEffect(() => {
-    oyunBilgisiniYaz("xox", { satirlar: ayarSatirlari({ zorluk, sure: cevapSuresi, yontem: inputMode, ekstra: [[_t("Rakip"), cpuyaKarsi ? `${karakter.avatar} ${kisaAd(karakter)}` : _t("2 kişi")], [_t("Izgara"), (IZGARA_TURLERI.find((t) => t.deger === izgaraTuru) || {}).etiket || _t("Kulüpler")], [_t("Çalma kuralı"), (CALMA_KURALLARI.find((k) => k.deger === calma) || CALMA_KURALLARI[0]).etiket], [_t("Uzatma"), uzatma ? _t("Açık") : _t("Kapalı")]] }) });
-  }, [zorluk, cevapSuresi, inputMode, cpuyaKarsi, izgaraTuru, calma, uzatma]);
+    oyunBilgisiniYaz("xox", { satirlar: ayarSatirlari({ zorluk, sure: cevapSuresi, yontem: inputMode, ekstra: [[_t("Rakip"), cpuyaKarsi ? `${karakter.avatar} ${kisaAd(karakter)}` : _t("2 kişi")], [_t("Izgara"), (IZGARA_TURLERI.find((t) => t.deger === izgaraTuru) || {}).etiket || _t("Kulüpler")], [_t("Çalma kuralı"), (CALMA_KURALLARI.find((k) => k.deger === calma) || CALMA_KURALLARI[0]).etiket], [_t("Uzatma"), uzatma ? _t("Açık") : _t("Kapalı")], [_t("Futbolcu tekrarı"), tekKullanim ? _t("Maçta 1 kez") : _t("Serbest")]] }) });
+  }, [zorluk, cevapSuresi, inputMode, cpuyaKarsi, izgaraTuru, calma, uzatma, tekKullanim]);
 
   function cevapGonder(ad) {
     const metin = String(ad ?? girdi).trim();
@@ -455,7 +459,7 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
         )}
         vurgu={VURGU}
         onGeri={onExitSilent || onExit}
-        onVarsayilanKaydet={() => modVarsayilanKaydet({ zorluk, sure: cevapSuresi, yontem: inputMode, calmaKurali: calma, uzatma })}
+        onVarsayilanKaydet={() => modVarsayilanKaydet({ zorluk, sure: cevapSuresi, yontem: inputMode, calmaKurali: calma, uzatma, tekKullanim })}
         onBasla={yeniOyun}
         baslaYukleniyor={hazirlaniyor}
       >
@@ -515,6 +519,11 @@ export default function XoxScreen({ onExit, onExitSilent, rakip }) {
           ? _t("Tahta çizgisiz dolarsa yeni takımlarla bir ızgara daha oynanır; ilk çizgiyi yapan kazanır.")
           : _t("Kazanmak için üçlü çizgi şart. Tahta çizgisiz dolarsa maç berabere biter.")}>
           <SecimCipleri secenekler={[{ deger: false, etiket: _t("Kapalı") }, { deger: true, etiket: _t("Açık") }]} secili={uzatma} onSec={setUzatma} />
+        </KurulumBolum>
+        <KurulumBolum baslik={_t("FUTBOLCU TEKRARI")} not={tekKullanim
+          ? _t("Bir futbolcu maçta yalnız bir kez söylenebilir (uzatma dahil).")
+          : _t("Aynı futbolcu farklı karelerde tekrar söylenebilir.")}>
+          <SecimCipleri secenekler={TEKRAR_SECENEKLERI} secili={tekKullanim} onSec={setTekKullanim} />
         </KurulumBolum>
         <EslesmeProfiliBolumu eslesme={eslesme} not={_t("Izgaradaki kulüpler profilin bölge ve kulüp ayarlarına göre seçilir.")} />
         <KurulumBolum baslik={MOD_TANIMLARI.xox.sure.etiket}>

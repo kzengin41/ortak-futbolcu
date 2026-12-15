@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useRef, useState } from "react";
 import { View, Text, StyleSheet, Share, Animated } from "react-native";
 import * as Haptics from "expo-haptics";
@@ -87,7 +88,7 @@ export default function MacSonuKarti({
     : kareDizi.join("");
 
   async function paylas() {
-    if (paylasimMetni) { try { await Share.share({ message: paylasimMetni }); } catch (e) {} return; }
+    if (paylasimMetni) { try { await Share.share({ message: paylasimaEkle(paylasimMetni) }); } catch (e) {} return; }
     const satirlar = solo ? [
       `⚽ 3-2-1: Bitir İşi — ${modAdi}`,
       _t("{0} puan{1}", [solo.puan, solo.yeniRekor ? _t(" — yeni rekorum!") : ""]),
@@ -114,7 +115,7 @@ export default function MacSonuKarti({
       enIyi ? _t("En nadir cevabım: {0}", [enIyi.ad]) : null,
       _t("Sen kaç yaparsın?"),
     ].filter(Boolean);
-    try { await Share.share({ message: satirlar.join("\n") }); } catch (e) {}
+    try { await Share.share({ message: paylasimaEkle(satirlar.join("\n")) }); } catch (e) {}
   }
 
   return (

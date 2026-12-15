@@ -1,11 +1,32 @@
 import { _t } from "../lib/dil";
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, Modal, Pressable } from "react-native";
+import { View, Text, StyleSheet, Modal, Pressable, ScrollView, useWindowDimensions } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import PressScale from "./ui/PressScale";
 import ModIkon from "./ModIkon";
 import { COLORS, RADIUS, SPACING, saydam, vurguZemini } from "../lib/theme";
+import { useAppSettings } from "../lib/SettingsContext";
+import { MOD_TANIMLARI } from "../lib/modAyarlari";
+import { KURAL_AILELERI, kuralAilesi, kayitliKurallar, kuralKaydet, kuralOzeti, ozelMi, standartKurallar } from "../lib/onlineKurallar";
+import { KurulumBolum, SecimCipleri } from "./ModKurulum";
+import { ModVarsayilanFormu, modAyarOzeti } from "./ModVarsayilanlariPaneli";
+
+// Paket 49 (15 Aralık 2026) — Kerem: "online eşleştirmede tüm ayarlar daha göz
+// önünde bir butonla vs yapılabilmeli ... bu ayar işi offline'da da böyle
+// kolay olmalı." Pencerede, BAŞLA'nın üstünde MAÇ AYARLARI satırı (özetle);
+// dokununca ayarlar pencerenin içinde açılır:
+//   • Online: moda ait maç kuralları (lib/onlineKurallar.js). Arkadaş odasını
+//     kuran bu kurallarla kurar; rastgele eşleşmede odayı kuranın kuralları
+//     geçer, standart dışıysa puanı az etkiler.
+//   • Offline: modun kayıtlı varsayılanları (Ayarlar > Mod Varsayılanları ile
+//     aynı form). Lig/kapsam gibi moda özel seçimler kurulum ekranında kalır.
+const OFFLINE_AYAR_ID = { fiveClubsCpu: "fiveClubs" };
+function offlineAyarId(o) {
+  if (!o || o.rakip === "online") return null;
+  const id = OFFLINE_AYAR_ID[o.id] || o.id;
+  return MOD_TANIMLARI[id] ? id : null;
+}
 
 // ============================================================================
 // OYUN BAŞLAT PENCERESİ — Paket 31 (14 Ekim 2026)
@@ -40,6 +61,9 @@ export default function OyunBaslatPenceresi({ mod, onClose, onBasla, mesgul, hat
   const rakipler = useMemo(() => SIRA.filter((r) => secenekler.some((o) => o.rakip === r)), [mod]);
   const [rakip, setRakip] = useState(null);
   const [tur, setTur] = useState(0);
+  const [ayarAcik, setAyarAcik] = useState(false);
+  const { settings, setSetting } = useAppSettings();
+  const { height } = useWindowDimensions();
 
   useEffect(() => {
     if (!mod) return;
@@ -48,6 +72,7 @@ export default function OyunBaslatPenceresi({ mod, onClose, onBasla, mesgul, hat
     setRakip(r);
     // mod.secili: açılışta seçili gelecek tür (Online lobisinde dokunulan kart)
     setTur(Number.isInteger(mod.secili) ? mod.secili : son && son.rakip === r ? son.i : 0);
+    setAyarAcik(false);
   }, [mod]);
 
   if (!mod) return null;
@@ -60,6 +85,13 @@ export default function OyunBaslatPenceresi({ mod, onClose, onBasla, mesgul, hat
     onBasla && onBasla(secili, eylem);
   };
   const online = !!secili && secili.rakip === "online";
+  const aile = online ? kuralAilesi((secili.params && secili.params.mod) || secili.id) : null;
+  const offlineId = offlineAyarId(secili);
+  const kurallar = aile ? kayitliKurallar(settings, aile) : null;
+  const ayarOzeti = aile
+    ? (kuralOzeti(aile, kurallar) || _t("Standart kurallar"))
+    : offlineId ? modAyarOzeti(settings, offlineId) : "";
+  const ayarVar = !!(aile || offlineId);
 
   return (
     <Modal visible={!!mod} transparent animationType="slide" onRequestClose={onClose}>
@@ -114,6 +146,43 @@ export default function OyunBaslatPenceresi({ mod, onClose, onBasla, mesgul, hat
           ) : null}
           {secili && secili.alt ? <Text style={s.aciklama} numberOfLines={2}>{secili.alt}</Text> : <View style={{ height: SPACING.sm }} />}
 
+          {ayarVar ? (
+            <PressScale style={[s.ayarSatir, ayarAcik && s.ayarSatirAcik]} onPress={() => setAyarAcik((a) => !a)} accessibilityRole="button" accessibilityLabel={_t("Maç ayarları")}>
+              <Ionicons name="options" size={20} color={COLORS.accent} />
+              <View style={{ flex: 1 }}>
+                <Text style={s.ayarBaslik}>{_t("MAÇ AYARLARI")}</Text>
+                <Text style={s.ayarOzet} numberOfLines={2}>{ayarOzeti}</Text>
+              </View>
+              <Ionicons name={ayarAcik ? "chevron-up" : "chevron-down"} size={18} color={COLORS.textMuted} />
+            </PressScale>
+          ) : online ? (
+            <Text style={s.ayarYok}>{_t("Bu modun online kuralları sabit.")}</Text>
+          ) : null}
+          {ayarVar && ayarAcik ? (
+            <ScrollView style={[s.ayarPanel, { maxHeight: Math.round(height * 0.45) }]} contentContainerStyle={{ paddingBottom: SPACING.sm }} nestedScrollEnabled>
+              {aile ? (
+                <>
+                  {KURAL_AILELERI[aile].alanlar.map((a) => (
+                    <KurulumBolum key={a.alan} baslik={a.etiket} not={a.not ? a.not(kurallar[a.alan]) : null}>
+                      <SecimCipleri secenekler={a.secenekler} secili={kurallar[a.alan]} onSec={(d) => kuralKaydet(settings, setSetting, aile, a.alan, d)} />
+                    </KurulumBolum>
+                  ))}
+                  <Text style={s.ayarNot}>{_t("Arkadaş odasını kurarsan maç bu kurallarla oynanır. Rastgele rakipte odayı kuranın kuralları geçer; standart dışı kurallar puanı az etkiler (en fazla ±5).")}</Text>
+                  {ozelMi(aile, kurallar) ? (
+                    <Pressable onPress={() => { const st = standartKurallar(aile); setSetting("onlineKurallar", { ...((settings && settings.onlineKurallar) || {}), [aile]: st }); }} hitSlop={8} style={s.bag}>
+                      <Text style={s.bagVurgu}>{_t("Standart kurallara dön")}</Text>
+                    </Pressable>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <ModVarsayilanFormu modId={offlineId} />
+                  <Text style={s.ayarNot}>{_t("Seçimlerin kaydedilir; bu modu her açışında bu ayarlarla başlar.")}</Text>
+                </>
+              )}
+            </ScrollView>
+          ) : null}
+
           {hata ? <Text style={s.hata}>{hata}</Text> : null}
           {online ? (
             <>
@@ -121,7 +190,7 @@ export default function OyunBaslatPenceresi({ mod, onClose, onBasla, mesgul, hat
                 <Ionicons name="flash" size={20} color={COLORS.accentDark} />
                 <Text style={s.baslaYazi}>{_t("RASTGELE RAKİP")}</Text>
               </PressScale>
-              <Text style={s.dugmeNot}>{_t("Dereceli · puanına yakın biriyle eşleşirsin")}</Text>
+              <Text style={s.dugmeNot}>{aile && ozelMi(aile, kurallar) ? _t("Dereceli · özel kuralların puanı az etkiler (en fazla ±5)") : _t("Dereceli · puanına yakın biriyle eşleşirsin")}</Text>
               <PressScale style={[s.ikincil, mesgul && s.pasif]} onPress={() => basla("oda")} accessibilityRole="button" accessibilityLabel={_t("Arkadaşınla oda kur")}>
                 <Ionicons name="people" size={18} color={COLORS.text} />
                 <Text style={s.ikincilYazi}>{_t("ARKADAŞINLA OYNA")}</Text>
@@ -187,4 +256,15 @@ const s = StyleSheet.create({
   bagYazi: { color: COLORS.textMuted, fontSize: 13, fontWeight: "600" },
   bagVurgu: { color: COLORS.text, fontWeight: "800", textDecorationLine: "underline" },
   hata: { color: COLORS.danger, fontSize: 13, fontWeight: "700", textAlign: "center", marginBottom: SPACING.sm },
+  ayarSatir: {
+    flexDirection: "row", alignItems: "center", gap: SPACING.md, paddingVertical: 12, paddingHorizontal: SPACING.md,
+    borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: saydam(COLORS.accent, 0.45), backgroundColor: vurguZemini(0.08),
+    marginBottom: SPACING.md,
+  },
+  ayarSatirAcik: { borderColor: COLORS.accent, backgroundColor: vurguZemini(0.14) },
+  ayarBaslik: { color: COLORS.text, fontSize: 13, fontWeight: "900", letterSpacing: 1 },
+  ayarOzet: { color: COLORS.textMuted, fontSize: 13, fontWeight: "600", marginTop: 2 },
+  ayarYok: { color: COLORS.textFaint, fontSize: 12, fontWeight: "600", textAlign: "center", marginBottom: SPACING.md },
+  ayarPanel: { marginBottom: SPACING.md },
+  ayarNot: { color: COLORS.textFaint, fontSize: 12, fontWeight: "600", lineHeight: 17, marginTop: SPACING.sm },
 });

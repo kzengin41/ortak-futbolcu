@@ -101,8 +101,10 @@ function tarihYaz(t) {
 function kariyerOzeti(k) {
   if (!k || !k.length) return null;
   const ozet = {};
-  for (const [i, bas, bit, mac, gol] of k) {
+  for (const [i, bas, bit, mac, gol, tur] of k) {
     const o = ozet[i] || (ozet[i] = { donem: [], mac: null, gol: null });
+    // Paket 48: 6. alan "A" = altyapı dönemi (maç/gol yok, "Altyapı" yazılır)
+    if (tur === "A") o.altyapi = true;
     o.donem.push(bit === bas ? String(bas) : `${bas}–${bit || ""}`);
     if (mac != null) o.mac = (o.mac || 0) + mac;
     if (gol != null) o.gol = (o.gol || 0) + gol;
@@ -248,7 +250,9 @@ export default function PlayerMiniProfile({ name, visible, onClose }) {
                       <TeamBadge name={c} size={26} />
                       <View style={{ flex: 1 }}>
                         <Text style={styles.clubName} numberOfLines={1}>{c}</Text>
-                        {d && d.mac != null ? (
+                        {d && d.altyapi && d.mac == null ? (
+                          <Text style={styles.clubStat}>{_t("Altyapı")}</Text>
+                        ) : d && d.mac != null ? (
                           <Text style={styles.clubStat}>{d.mac}{" "}{_t("maç")}{d.gol != null ? _t(" · {0} gol", [d.gol]) : ""}</Text>
                         ) : null}
                       </View>

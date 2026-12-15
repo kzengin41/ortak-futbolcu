@@ -18,11 +18,11 @@ import { COLORS, RADIUS, SPACING, TYPE, SHADOW, MODE_COLORS } from "../lib/theme
 import { rakipMetniYaz } from "../lib/guvenlik";
 import { PLAYERS } from "../lib/players";
 import { buildSuggestIndex, suggestPlayers } from "../lib/gameEngine";
-import { izgaraUret, zorlukAyari10, kosulEtiketi, calinabilirMi, hucreCevaplari, X, O, CALMA_KURALLARI, calmaKuraliCoz, ARDISIK_BASARISIZ_SINIR } from "../lib/gridGame";
+import { izgaraUret, zorlukAyari10, kosulEtiketi, calinabilirMi, hucreCevaplari, X, O, CALMA_KURALLARI, TEKRAR_SECENEKLERI, ARDISIK_BASARISIZ_SINIR } from "../lib/gridGame";
+import { kurallariTamamla, kayitliKurallar, ozelMi } from "../lib/onlineKurallar";
 import { KurulumBolum, SecimCipleri, ZorlukSecici } from "../components/ModKurulum";
 import { EslesmeProfiliBolumu } from "../components/EslesmeProfiliPenceresi";
 import { useAppSettings } from "../lib/SettingsContext";
-import { modVarsayilani } from "../lib/modAyarlari";
 import { useEslesmeProfili } from "../lib/useEslesmeProfili";
 import { standartProfil } from "../lib/eslesmeProfili";
 import { useCorrectSound, useWrongSound } from "../lib/useGameSounds";
@@ -67,24 +67,28 @@ export default function OnlineXoxScreen({ room, onExit }) {
   profilRef.current = room && room.isRanked ? standartProfil() : eslesme.derlenmis;
 
   // Paket 42 — arkadaş odasında kuran kişi kuralları seçer (Kerem'in kararı);
-  // dereceli maçta sabit. Varsayılanlar Ayarlar > Mod Varsayılanları > XOX'tan.
+  // Paket 49: kurallar odayı kuranın (aşağıda).
   const dereceli = !!(room && room.isRanked);
   const { settings: appSettings, loaded: ayarYuklendi } = useAppSettings();
-  const [zorluk, setZorluk] = useState(ZORLUK);
-  const [calma, setCalma] = useState("kapali");
-  const [uzatma, setUzatma] = useState(false);
-  const ayarUygulandi = useRef(false);
+  // Paket 49 — kurallar odayı kuranın: oda satırındaki kurallar (rastgele
+  // eşleşmede sunucu da bilir) ya da cihazda kayıtlı online XOX kuralları
+  // (Online → XOX → MAÇ AYARLARI). Arkadaş odasında rakip gelene kadar
+  // aşağıdaki panelden de değiştirilebilir.
+  const ilkKural = kurallariTamamla("xox", room && room.kurallar ? room.kurallar : null);
+  const [zorluk, setZorluk] = useState(ilkKural.zorluk);
+  const [calma, setCalma] = useState(ilkKural.calma);
+  const [uzatma, setUzatma] = useState(ilkKural.uzatma);
+  const [tekKullanim, setTekKullanim] = useState(ilkKural.tekKullanim);
+  const [hamleSure, setHamleSure] = useState(ilkKural.sure);
+  const ayarUygulandi = useRef(!!(room && room.kurallar));
   useEffect(() => {
-    if (!ayarYuklendi || ayarUygulandi.current || dereceli) return;
+    if (!ayarYuklendi || ayarUygulandi.current) return;
     ayarUygulandi.current = true;
-    const v = modVarsayilani(appSettings, "xox");
-    const k = (appSettings && appSettings.modVarsayilanlari && appSettings.modVarsayilanlari.xox) || {};
-    setZorluk(v.zorluk || ZORLUK);
-    setCalma(calmaKuraliCoz(k.calmaKurali));
-    setUzatma(!!k.uzatma);
-  }, [ayarYuklendi, appSettings, dereceli]);
+    const k = kayitliKurallar(appSettings, "xox");
+    setZorluk(k.zorluk); setCalma(k.calma); setUzatma(k.uzatma); setTekKullanim(k.tekKullanim); setHamleSure(k.sure);
+  }, [ayarYuklendi, appSettings]);
   const kuralRef = useRef(null);
-  kuralRef.current = dereceli ? { zorluk: ZORLUK, calma: "kapali", uzatma: false } : { zorluk, calma, uzatma };
+  kuralRef.current = { zorluk, calma, uzatma, tekKullanim, sure: hamleSure };
 
   const baglam = useMemo(() => ({
     veriSeti: PLAYERS,
@@ -111,7 +115,9 @@ export default function OnlineXoxScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    bot: room.bot || null,
   });
+  const hamleSn = (durum && durum.oyun && durum.oyun.ayar && durum.oyun.ayar.sure) || HAMLE_SURESI_SN;
 
   const [girdi, setGirdi] = useState("");
   const [geriBildirim, setGeriBildirim] = useState(null);
@@ -145,15 +151,15 @@ export default function OnlineXoxScreen({ room, onExit }) {
   useEffect(() => {
     if (!hostMuyum || faz !== "oynaniyor" || !oyun) return;
     const no = oyun.hamleNo;
-    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", hamleNo: no }, 1)), HAMLE_SURESI_SN * 1000 + SURE_PAYI_MS);
+    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", hamleNo: no }, 1)), hamleSn * 1000 + SURE_PAYI_MS);
     return () => clearTimeout(t);
-  }, [hostMuyum, faz, oyun?.hamleNo, durum?.macNo, guncelle, aksiyonIsle]);
+  }, [hostMuyum, faz, oyun?.hamleNo, durum?.macNo, guncelle, aksiyonIsle, hamleSn]);
 
   // --- Herkes: görünen sayaç (her hamlede baştan) ---------------------------
   useEffect(() => {
     if (faz !== "oynaniyor") { setKalan(null); return; }
-    setKalan(HAMLE_SURESI_SN);
-  }, [faz, oyun?.hamleNo, durum?.macNo]);
+    setKalan(hamleSn);
+  }, [faz, oyun?.hamleNo, durum?.macNo, hamleSn]);
   useEffect(() => {
     if (kalan === null || kalan <= 0) return;
     const t = setTimeout(() => setKalan((s) => (s === null ? null : Math.max(0, s - 1))), 1000);
@@ -177,7 +183,7 @@ export default function OnlineXoxScreen({ room, onExit }) {
       setGeriBildirim({ anahtar, correct: benimki, message: onEk + (benimki ? h.ad : _t("Rakip: {0}", [h.ad])) });
     } else if (h.tip === "yanlis") {
       if (benimki) playWrong();
-      setGeriBildirim({ anahtar, correct: false, message: benimki ? (h.ayniIsim ? (oyun.katlama ? _t("Bu karede o isim zaten söylendi") : _t("Çalmak için FARKLI bir futbolcu gerekir")) : _t("Bu futbolcu bu ikilide oynamadı")) : _t("Rakip bilemedi: {0}", [rakipMetniYaz(h.metin)]) });
+      setGeriBildirim({ anahtar, correct: false, message: benimki ? (h.kullanildi ? _t("Bu futbolcu bu maçta zaten kullanıldı") : h.ayniIsim ? (oyun.katlama ? _t("Bu karede o isim zaten söylendi") : _t("Çalmak için FARKLI bir futbolcu gerekir")) : _t("Bu futbolcu bu ikilide oynamadı")) : _t("Rakip bilemedi: {0}", [rakipMetniYaz(h.metin)]) });
     } else if (h.tip === "pas") {
       setGeriBildirim({ anahtar, correct: !!h.duelloBitti && !benimki, message: h.duelloBitti
         ? (benimki ? _t("Geri alamadın — kare rakipte kaldı") : _t("Rakip geri alamadı — kare senin"))
@@ -245,6 +251,12 @@ export default function OnlineXoxScreen({ room, onExit }) {
               <KurulumBolum baslik={_t("UZATMA")} not={uzatma ? _t("Tahta çizgisiz dolarsa yeni ızgarayla bir tur daha.") : _t("Tahta çizgisiz dolarsa berabere.")}>
                 <SecimCipleri secenekler={[{ deger: false, etiket: _t("Kapalı") }, { deger: true, etiket: _t("Açık") }]} secili={uzatma} onSec={setUzatma} />
               </KurulumBolum>
+              <KurulumBolum baslik={_t("FUTBOLCU TEKRARI")} not={tekKullanim ? _t("Bir futbolcu maçta yalnız bir kez söylenebilir.") : _t("Aynı futbolcu farklı karelerde tekrar söylenebilir.")}>
+                <SecimCipleri secenekler={TEKRAR_SECENEKLERI} secili={tekKullanim} onSec={setTekKullanim} />
+              </KurulumBolum>
+              <KurulumBolum baslik={_t("HAMLE SÜRESİ")}>
+                <SecimCipleri secenekler={[20, 30, 45, 60].map((d) => ({ deger: d, etiket: _t("{0} sn", [d]) }))} secili={hamleSure} onSec={setHamleSure} />
+              </KurulumBolum>
               <EslesmeProfiliBolumu eslesme={eslesme} not={_t("Izgaradaki kulüpler bu profile göre seçilir.")} />
             </View>
           ) : null}
@@ -291,11 +303,14 @@ export default function OnlineXoxScreen({ room, onExit }) {
           {oyun.calmaHakki ? (
             <Text style={styles.calmaSatir}>{_t("Çalma hakkı · sen")}{" "}{oyun.calmaHakki[benim]}{" "}{_t("· rakip")}{" "}{oyun.calmaHakki[benim === X ? O : X]}</Text>
           ) : null}
-          {oyun.ayar && !dereceli ? (
+          {oyun.ayar ? (
             <Text style={styles.calmaSatir}>{[
               oyun.ayar.zorluk ? _t("Zorluk {0}/10", [oyun.ayar.zorluk]) : null,
-              oyun.katlama ? _t("Katlamalı") : null,
+              oyun.katlama ? _t("Katlamalı") : oyun.calmaHakki ? _t("3 çalma hakkı") : null,
               oyun.uzatma ? _t("Uzatma açık") : null,
+              oyun.tekKullanim ? _t("Futbolcu maçta 1 kez") : null,
+              oyun.ayar.sure && oyun.ayar.sure !== HAMLE_SURESI_SN ? _t("Hamle {0} sn", [oyun.ayar.sure]) : null,
+              dereceli && ozelMi("xox", durum.kurallar) ? _t("özel kural: puanı az etkiler") : null,
             ].filter(Boolean).join(" · ")}</Text>
           ) : null}
           {oyun.uzatmaNo ? <Text style={[styles.calmaSatir, { color: VURGU.main }]}>{_t("UZATMA · ilk çizgiyi yapan kazanır")}</Text> : null}
@@ -305,7 +320,7 @@ export default function OnlineXoxScreen({ room, onExit }) {
 
           {kalan !== null && !bitti ? (
             <View style={styles.sureKutu}>
-              <TimerBar current={kalan} total={HAMLE_SURESI_SN} />
+              <TimerBar current={kalan} total={hamleSn} />
               <Text style={[styles.sureYazi, kalan <= 5 && { color: COLORS.danger }]}>{kalan}{" "}{_t("sn")}</Text>
             </View>
           ) : null}

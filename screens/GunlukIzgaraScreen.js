@@ -1,4 +1,5 @@
 import { useEkran } from "../lib/ekran";
+import { paylasimaEkle } from "../lib/paylasim";
 import { _t } from "../lib/dil";
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Share, Pressable, useWindowDimensions } from "react-native";
@@ -115,7 +116,7 @@ export default function GunlukIzgaraScreen({ onExit, onExitSilent }) {
   }
 
   async function paylas() {
-    try { await Share.share({ message: izgaraPaylasim(bulmaca.no, kareler, toplamNadirlik) }); } catch (e) {}
+    try { await Share.share({ message: paylasimaEkle(izgaraPaylasim(bulmaca.no, kareler, toplamNadirlik)) }); } catch (e) {}
   }
 
   if (!bulmaca) {

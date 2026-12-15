@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { odaKurallari } from "../lib/onlineKurallar";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, TextInput, StyleSheet, ScrollView,
@@ -32,7 +33,7 @@ import OnlineMacSonu from "../components/OnlineMacSonu";
 import RakipAyrildi from "../components/RakipAyrildi";
 import {
   baslangicDurumu, aksiyonuIsle, secilebilirKulupIndeksi, ornekCevaplar, rakip,
-  CEVAP_SURESI_MS, TUR_ARASI_MS, HEDEF_PUAN, GERI_SAYIM_MS, GECERSIZ_MS, YANLIS_HAKKI,
+  CEVAP_SURESI_MS, TUR_ARASI_MS, HEDEF_PUAN, yarisSuresiMs, hedefPuan, GERI_SAYIM_MS, GECERSIZ_MS, YANLIS_HAKKI,
 } from "../lib/onlineDraft";
 import CountdownOverlay from "../components/CountdownOverlay";
 
@@ -76,6 +77,7 @@ export default function OnlineDraftScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    kurallar: odaKurallari(room),
   });
 
   const [kulupGirdi, setKulupGirdi] = useState("");
@@ -207,7 +209,7 @@ export default function OnlineDraftScreen({ room, onExit }) {
 
   const benimSkor = benKimim === 1 ? durum.skorlar.p1 : durum.skorlar.p2;
   const rakipSkor = benKimim === 1 ? durum.skorlar.p2 : durum.skorlar.p1;
-  const yarisToplam = Math.round(CEVAP_SURESI_MS / 1000);
+  const yarisToplam = Math.round(yarisSuresiMs(durum) / 1000);
   const kalanSn = faz === "yaris" ? Math.max(0, yarisToplam - Math.floor((simdi - fazAnRef.current.t) / 1000)) : 0;
   const benimTakim = benKimim === 1 ? durum.teamA : durum.teamB;
   const rakipTakim = benKimim === 1 ? durum.teamB : durum.teamA;
@@ -224,7 +226,7 @@ export default function OnlineDraftScreen({ room, onExit }) {
           </View>
           <View style={styles.turKutu}>
             <Text style={styles.turEtiket}>{_t("TUR")}{" "}{durum.turNo}</Text>
-            <Text style={styles.hedefEtiket}>{HEDEF_PUAN}{" "}{_t("puana ilk ulaşan kazanır")}</Text>
+            <Text style={styles.hedefEtiket}>{hedefPuan(durum)}{" "}{_t("puana ilk ulaşan kazanır")}</Text>
             {!rakipVar && <Text style={styles.kopukEtiket}>{_t("rakip bağlı değil")}</Text>}
           </View>
           <View style={styles.skorKutu}>

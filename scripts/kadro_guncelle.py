@@ -288,13 +288,13 @@ def wikitext_getir(oturum, baslik, bekleme=1.0):
     return d.get("parse", {}).get("wikitext")
 
 
-def baslik_bul(oturum, kulup, bekleme=1.0):
+def baslik_bul(oturum, kulup, bekleme=1.0, elle=True):
     """Önce elle eşleme, sonra doğrudan başlık denemeleri, en son arama.
 
     Doğrudan deneme neden önce: arama uç noktası daha pahalı ve daha sık
     sınırlanıyor; "Arsenal F.C." gibi başlıklar zaten tahmin edilebilir.
     """
-    if kulup in BASLIK_ESLEME:
+    if elle and kulup in BASLIK_ESLEME:
         return BASLIK_ESLEME[kulup]
 
     adaylar = ["%s F.C." % kulup, "%s FC" % kulup, kulup, "%s (football club)" % kulup]
@@ -333,6 +333,9 @@ FS_PLAYER = re.compile(
     re.IGNORECASE | re.DOTALL)
 
 
+DOGUM_IPUCU = {}
+
+
 def kadro_isimleri(wikitext):
     """Sadece BİRİNCİ kadro: 'Out on loan' / 'Reserve' başlıklarından sonrasını atar."""
     if not wikitext:
@@ -348,10 +351,16 @@ def kadro_isimleri(wikitext):
     isimler = []
     for m in FS_PLAYER.finditer(govde):
         ad = m.group(2).strip()
+        # 15 Aralık 2026: "[[Nico González (footballer, born 1998)|...]]" (Arjantinli,
+        # Juventus) bizdeki İspanyol Nico González'e (2002) eşleniyordu. Bağlantıdaki
+        # doğum yılı saklanıyor; ana döngü veri setindeki doğum yılıyla karşılaştırır.
+        dy = re.search(r"\(footballer,?\s*born\s*(\d{4})\)", ad, flags=re.IGNORECASE)
         # [[Ad|Görünen]] biçiminde link hedefi alınıyor; parantezli ayraçları temizle
         ad = re.sub(r"\s*\(footballer.*?\)\s*$", "", ad, flags=re.IGNORECASE).strip()
         if ad:
             isimler.append(ad)
+            if dy:
+                DOGUM_IPUCU[ad] = int(dy.group(1))
     return isimler
 
 
@@ -518,6 +527,7 @@ def main():
                            "Accept-Encoding": "gzip"})
 
     eklenen, bulunamayan, kulupsuz, yeni_oyuncular = [], [], [], []
+    adaslar = []
     for i, kulup in enumerate(kulupler, 1):
         baslik = baslik_bul(oturum, kulup, a.bekleme)
         if not baslik:
@@ -527,6 +537,12 @@ def main():
             continue
 
         wt = wikitext_getir(oturum, baslik, a.bekleme)
+        # 15 Aralık 2026: "Beşiktaş J.K. (football)" sayfası okunamadı (adı
+        # değişmiş). Elle yazılan başlık okunamazsa normal arama denenir.
+        if wt is None and kulup in BASLIK_ESLEME:
+            yedek = baslik_bul(oturum, kulup, a.bekleme, elle=False)
+            if yedek and yedek != baslik:
+                baslik, wt = yedek, wikitext_getir(oturum, yedek, a.bekleme)
         # Doğrudan başlık tahmini bazen ŞEHRE/İLÇEYE götürüyor ("Brest",
         # "Genoa", "Göztepe", "Gaziantep"...). Kulüp makalesi değilse aramayla
         # tekrar dene.
@@ -552,6 +568,12 @@ def main():
         yeni_kayit = 0
         for isim in isimler:
             p = ad_index.get(normalize(isim))
+            dy = DOGUM_IPUCU.get(isim)
+            if p and dy:
+                bizdeki = (birth.get(p["name"]) or {}).get("birthYear")
+                if bizdeki and abs(int(bizdeki) - dy) > 1:
+                    adaslar.append([isim, kulup, "kadrodaki %d doğumlu, bizdeki %s doğumlu" % (dy, bizdeki)])
+                    continue
             if not p:
                 if not a.yeni_ekle:
                     bulunamayan.append([kulup, isim])
@@ -601,6 +623,7 @@ def main():
     print("  veri setinde HİÇ olmayan oyuncu    : %d%s" % (len(bulunamayan),
           "  (--yeni-ekle ile eklenebilir)" if not a.yeni_ekle else "  (Wikipedia'da kariyeri okunamadı)"))
     print("  sayfası bulunamayan kulüp          : %d" % len(kulupsuz))
+    print("  adaş olduğu için atlanan           : %d" % len(adaslar))
 
     with open(RAPOR_YOLU, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
@@ -613,6 +636,8 @@ def main():
             w.writerow(["veri setinde yok", isim, kulup, ""])
         for kulup in kulupsuz:
             w.writerow(["sayfa bulunamadi", "", kulup, ""])
+        for ad, kulup, neden in adaslar:
+            w.writerow(["ADAS - eklenmedi", ad, kulup, neden])
     print("  rapor: %s" % RAPOR_YOLU)
 
     if a.deneme:

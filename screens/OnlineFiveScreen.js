@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { odaKurallari } from "../lib/onlineKurallar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -26,7 +27,7 @@ import { recordRound } from "../lib/stats";
 import { addXP, XP_MAC_GALIBIYETI, XP_MAC_MAGLUBIYETI } from "../lib/profile";
 import { taninirlik } from "../lib/taninirlik";
 import { useOnlineRoom, rovansli, macSirasi } from "../lib/onlineRoom";
-import { baslangicDurumu, aksiyonuIsle, sonuc, TUR_SURESI_SN, SONUC_SURESI_MS } from "../lib/onlineFive";
+import { baslangicDurumu, aksiyonuIsle, sonuc, TUR_SURESI_SN, SONUC_SURESI_MS, turSuresiSn } from "../lib/onlineFive";
 
 // ============================================================================
 // ONLINE 5 KULÜP — Paket 16, 5 Ekim 2026 (Kerem: "5 kulüp online versiyonu
@@ -63,7 +64,10 @@ export default function OnlineFiveScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    bot: room.bot || null,
+    kurallar: odaKurallari(room),
   });
+  const turSn = turSuresiSn(durum);
 
   const [girdi, setGirdi] = useState("");
   const [geriBildirim, setGeriBildirim] = useState(null);
@@ -90,7 +94,7 @@ export default function OnlineFiveScreen({ room, onExit }) {
   useEffect(() => {
     if (!hostMuyum || faz !== "tur") return;
     const no = turNo;
-    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", turNo: no }, 1)), TUR_SURESI_SN * 1000 + SURE_PAYI_MS);
+    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", turNo: no }, 1)), turSn * 1000 + SURE_PAYI_MS);
     return () => clearTimeout(t);
   }, [hostMuyum, faz, turNo, macNo, guncelle, aksiyonIsle]);
 
@@ -104,7 +108,7 @@ export default function OnlineFiveScreen({ room, onExit }) {
   // --- Herkes: görünen sayaç -------------------------------------------------
   useEffect(() => {
     if (faz !== "tur") { setKalan(null); return; }
-    setKalan(TUR_SURESI_SN);
+    setKalan(turSn);
     const t = setInterval(() => setKalan((s) => (s === null ? null : Math.max(0, s - 1))), 1000);
     return () => clearInterval(t);
   }, [faz, turNo, macNo]);
@@ -212,7 +216,7 @@ export default function OnlineFiveScreen({ room, onExit }) {
 
           {faz === "tur" && kalan !== null ? (
             <View style={styles.sureKutu}>
-              <TimerBar current={kalan} total={TUR_SURESI_SN} />
+              <TimerBar current={kalan} total={turSn} />
               <Text style={[styles.sureYazi, kalan <= 5 && { color: COLORS.danger }]}>{kalan}{" "}{_t("sn")}</Text>
             </View>
           ) : null}

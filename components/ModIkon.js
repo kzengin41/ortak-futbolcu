@@ -25,6 +25,8 @@ export const MOD_IKONLARI = {
   gunluk: [["rect", { x: 3.0, y: 4.5, width: 18.0, height: 16.5, rx: 3.5 }], ["path", { d: "M3 9.5h18M8 2.5v4M16 2.5v4" }], ["path", { d: "m8.8 15.2 2.2 2.2 4.2-4.2" }]],
   kadroAvi: [["path", { d: "M8 3 4.2 5.4 2.5 10l3.5 1.4V21h12v-9.6l3.5-1.4-1.7-4.6L16 3c-.9 1.8-2.3 2.6-4 2.6S8.9 4.8 8 3z" }], ["circle", { cx: 12.0, cy: 14.5, r: 2.6 }], ["path", { d: "M12 10.4v1.5M12 17.1v1.5M7.9 14.5h1.5M14.6 14.5h1.5" }]],
   ansiklopedi: [["path", { d: "M4 19.5v-15A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5zm0 0A1.5 1.5 0 0 0 5.5 21H20" }], ["path", { d: "M8 7.5h8M8 11h5" }]],
+  // Paket 47 — Uzun Çizgi: 3×3 kare noktaları ve üzerinden geçen kırık çizgi
+  uzunCizgi: [["rect", { x: 2.5, y: 2.5, width: 19.0, height: 19.0, rx: 4.0 }], ["path", { d: "M7 17l5-5h5V7" }], ["circle", { cx: 7.0, cy: 17.0, r: 1.6, dolu: true }], ["circle", { cx: 17.0, cy: 7.0, r: 1.6, dolu: true }], ["circle", { cx: 7.0, cy: 7.0, r: 0.9, dolu: true }], ["circle", { cx: 17.0, cy: 17.0, r: 0.9, dolu: true }], ["circle", { cx: 12.0, cy: 7.0, r: 0.9, dolu: true }], ["circle", { cx: 7.0, cy: 12.0, r: 0.9, dolu: true }], ["circle", { cx: 12.0, cy: 17.0, r: 0.9, dolu: true }]],
   hemenOyna: [["circle", { cx: 12.0, cy: 12.0, r: 9.0 }], ["path", { d: "m12 8.2 3.6 2.6-1.4 4.2H9.8l-1.4-4.2z" }], ["path", { d: "M12 8.2V3.2M15.6 10.8l4.6-1.5M14.2 15l2.8 3.9M9.8 15 7 18.9M8.4 10.8 3.8 9.3" }]],
 };
 

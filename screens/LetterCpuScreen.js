@@ -160,8 +160,8 @@ export default function LetterCpuScreen({ onExit, onExitSilent, onModaGit }) {
       pList = PLAYERS.filter((p) => (p.clubs || []).some((c) => pr.kulupCarpani(c) > 0) && pr.oyuncuCarpani({ ...p, clubs: [...p.clubs, ...p.clubs] }) > 0);
     } else if (scope === "turkish") {
       pList = PLAYERS.filter(p => {
-        const teams = require("../lib/playerNationalTeams").PLAYER_NATIONAL_TEAMS[p.name];
-        return teams && (teams.includes("Türkiye") || teams.includes("Turkey") || teams.includes("T\u00fcrkiye"));
+        // Paket 47 — esas ülkesi Türkiye olanlar (milli takımsız Türkler de dahil)
+        return require("../lib/esasUyruk").esasUyruk(p.name) === "Turkey";
       });
     } else if (scope === "big4") {
       pList = PLAYERS.filter(p => (p.clubs||[]).some(c => {

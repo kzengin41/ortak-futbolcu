@@ -571,7 +571,7 @@ export default function OrtakKulupScreen({
             </View>
           </View>
           {round.sol.tip === "ulke" ? (
-            <Text style={styles.kural}>{_t("Vatandaşlık ya da milli takım — ikisi de geçer")}</Text>
+            <Text style={styles.kural}>{_t("Futbolcunun esas ülkesi geçer (oynadığı milli takım)")}</Text>
           ) : null}
         </>
       )}

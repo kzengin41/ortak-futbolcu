@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   View, Text, TextInput, StyleSheet, ScrollView, Share,
@@ -104,13 +105,13 @@ export default function DailyPuzzleScreen({ onExit }) {
     if (!bulmaca || !durum) return;
     try {
       await Share.share({
-        message: paylasimMetni({
+        message: paylasimaEkle(paylasimMetni({
           no: bulmaca.no,
           bilindi: durum.bilindi,
           denemeSayisi: durum.denemeler.length,
           teamA: bulmaca.teamA,
           teamB: bulmaca.teamB,
-        }),
+        })),
       });
     } catch (e) {}
   }

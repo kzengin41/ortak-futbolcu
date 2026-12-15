@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { odaKurallari } from "../lib/onlineKurallar";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,7 +22,7 @@ import { unlockPlayer } from "../lib/pokedex";
 import { recordRound } from "../lib/stats";
 import { addXP, XP_MAC_GALIBIYETI, XP_MAC_MAGLUBIYETI } from "../lib/profile";
 import { useOnlineRoom, rovansli, macSirasi } from "../lib/onlineRoom";
-import { baslangicDurumu, aksiyonuIsle, potu, carpani, alabilirMi, TUR_ARASI_MS, TOPLAM_TUR, HAMLE_SURESI_SN, YANLIS_CEZA, macKazanani } from "../lib/onlineWhoAmI";
+import { baslangicDurumu, aksiyonuIsle, potu, carpani, alabilirMi, TUR_ARASI_MS, TOPLAM_TUR, HAMLE_SURESI_SN, YANLIS_CEZA, macKazanani, toplamTur, hamleSuresiSn } from "../lib/onlineWhoAmI";
 import TimerBar from "../components/TimerBar";
 import MikrofonDugmesi from "../components/MikrofonDugmesi";
 
@@ -78,7 +79,9 @@ export default function OnlineWhoAmIScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    kurallar: odaKurallari(room),
   });
+  const hamleSn = hamleSuresiSn(durum);
 
   const [girdi, setGirdi] = useState("");
   const [uyari, setUyari] = useState(null);
@@ -108,12 +111,12 @@ export default function OnlineWhoAmIScreen({ room, onExit }) {
   useEffect(() => {
     if (!hostMuyum || faz !== "oynaniyor" || !durum) return;
     const no = durum.hamleNo;
-    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", hamleNo: no }, 1)), HAMLE_SURESI_SN * 1000 + 1500);
+    const t = setTimeout(() => guncelle((d) => aksiyonIsle(d, { tip: "sureDoldu", hamleNo: no }, 1)), hamleSn * 1000 + 1500);
     return () => clearTimeout(t);
   }, [hostMuyum, faz, durum?.hamleNo, durum?.turNo, guncelle, aksiyonIsle]);
   // --- Herkes: görünen sayaç (her hamlede baştan) ---------------------------
-  const [kalan, setKalan] = useState(HAMLE_SURESI_SN);
-  useEffect(() => { setKalan(HAMLE_SURESI_SN); }, [durum?.hamleNo, durum?.turNo]);
+  const [kalan, setKalan] = useState(hamleSn);
+  useEffect(() => { setKalan(hamleSn); }, [durum?.hamleNo, durum?.turNo, hamleSn]);
   useEffect(() => {
     if (faz !== "oynaniyor" || kalan <= 0) return;
     const t = setTimeout(() => setKalan((x) => Math.max(0, x - 1)), 1000);
@@ -228,8 +231,8 @@ export default function OnlineWhoAmIScreen({ room, onExit }) {
         <Text style={styles.skorPuan}>{_t("{0} tur", [benimTur])}</Text>
       </View>
       <View style={styles.turKutu}>
-        <Text style={styles.turEtiket}>{_t("TUR {0}/{1}", [durum.turNo, TOPLAM_TUR])}</Text>
-        <Text style={styles.hedefEtiket}>{_t("{0} turun sonunda puanı çok olan kazanır", [TOPLAM_TUR])}</Text>
+        <Text style={styles.turEtiket}>{_t("TUR {0}/{1}", [durum.turNo, toplamTur(durum)])}</Text>
+        <Text style={styles.hedefEtiket}>{_t("{0} turun sonunda puanı çok olan kazanır", [toplamTur(durum)])}</Text>
         {!rakipVar && faz !== "macSonu" ? <Text style={styles.kopuk}>{_t("rakip bağlı değil")}</Text> : null}
       </View>
       <View style={styles.skorKutu}>
@@ -312,7 +315,7 @@ export default function OnlineWhoAmIScreen({ room, onExit }) {
           </Text>
           <Text style={[styles.siraSure, kalan <= 5 && { color: COLORS.danger }]}>{kalan}{" "}{_t("sn")}</Text>
         </View>
-        <View style={{ marginHorizontal: SPACING.lg }}><TimerBar current={kalan} total={HAMLE_SURESI_SN} /></View>
+        <View style={{ marginHorizontal: SPACING.lg }}><TimerBar current={kalan} total={hamleSn} /></View>
         <View style={styles.cevap}>
           {benPas ? null : (
             <View style={[styles.cevapSatir, !siraBende && styles.cevapPasif]}>
@@ -359,7 +362,7 @@ export default function OnlineWhoAmIScreen({ room, onExit }) {
           />
           <Text style={styles.not}>{_t(
               "Herkesin potu kendine: çevirdiğin kartın bedeli SENİN potundan düşer ama kart ikinize de açılır. Yanlış tahmin −"
-            )}{sayi(YANLIS_CEZA)}{_t(". Her hamle")}{" "}{HAMLE_SURESI_SN}{" "}{_t("sn.")}</Text>
+            )}{sayi(YANLIS_CEZA)}{_t(". Her hamle")}{" "}{hamleSn}{" "}{_t("sn.")}</Text>
           {!benPas ? (
             <SoundPressable style={styles.pasBtn} onPress={() => gonder({ tip: "pes" })}>
               <Ionicons name="flag-outline" size={16} color={COLORS.danger} />

@@ -2,7 +2,7 @@ import { _t } from "../lib/dil";
 import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { sonucuBildirVeBekle, ligBul, YERLESTIRME_MAC, useDerece } from "../lib/derece";
+import { sonucuBildirVeBekle, botSonucuBildir, ligBul, YERLESTIRME_MAC, useDerece } from "../lib/derece";
 import { COLORS, RADIUS, SPACING } from "../lib/theme";
 
 // ============================================================================
@@ -16,6 +16,7 @@ const SEBEP = {
   cok_kisa: _t("Maç çok kısa sürdü, dereceye sayılmadı."),
   gunluk_ikili_siniri: _t("Bu rakiple bugün 3 dereceli maç yaptın; bu maç puana sayılmadı."),
   celiski: _t("İki tarafın sonucu uyuşmadı; puan değişmedi."),
+  gunluk_bot_siniri: _t("Bugünkü dereceli maç sınırına ulaştın; bu maç puana sayılmadı."),
 };
 
 export default function DereceSonucu({ oda, kazananNo, macNo = 1, rakipAyrildi = false }) {
@@ -25,6 +26,13 @@ export default function DereceSonucu({ oda, kazananNo, macNo = 1, rakipAyrildi =
 
   useEffect(() => {
     if (!dereceli || kazananNo == null) return;
+    // Paket 47 — bot maçı: tek taraflı, küçük değişim.
+    if (oda.bot) {
+      let canli = true;
+      botSonucuBildir({ anahtar: `${oda.id}#${macNo}`, kazanan: kazananNo, botPuan: oda.bot.puan })
+        .then((son) => canli && setS(son || { durum: "hata" }));
+      return () => { canli = false; };
+    }
     const iptal = { iptal: false };
     sonucuBildirVeBekle({
       odaId: oda.id, macNo, kazanan: kazananNo, rakipAyrildi,

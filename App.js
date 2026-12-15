@@ -268,6 +268,8 @@ const getHarfZinciriRoute = tekSefer(() => withExit(require("./screens/HarfZinci
 // Paket 46 — Hayatta Kal: tek kişilik sonsuz Ortak Kulüp (3 can) + meydan okuma kodu.
 // Kurallar giriş ekranında (rehber yok); arkadaş kodu route param `kod` ile de gelebilir.
 const getHayattaKalRoute = tekSefer(() => withExit(require("./screens/HayattaKalScreen").default, { aktif: "hayattaKal" }));
+// Paket 47 — Uzun Çizgi antrenmanı (tek kişi; route param `boy`: 4 | 5 | 6)
+const getUzunCizgiRoute = tekSefer(() => withExit(require("./screens/UzunCizgiScreen").default, { mod: "uzunCizgi" }));
 // 4 Ekim 2026 (.28709) — Sunucu modu: 2–6 kişi, tek telefon, sunucu okur.
 // 4 Ekim 2026 (.29452/.29833) — Günün Kadrosu (günlük, ilerleme kaydedilir) ve
 // Ansiklopedi → Takımlar'dan açılan kadro sayfası.
@@ -292,11 +294,15 @@ function OnlineRoute({ navigation, route }) {
           room.gameMode === "draft" ? "onlineDraft" :
           // Paket 32 — Online Kulüp × Ülke
           room.gameMode === "country" ? "onlineUlke" :
+          // Paket 48 — bot maçında Ortak Kulüp (classic) istemci motoruyla oynanır
+          (room.bot && room.gameMode === "classic") ? "onlineUlke" :
           // 5 Ekim 2026 (.29379) — Online XOX
           // Paket 37: XOX türleri ("xox-ulke", "xox-basari", "xox-karma") aynı ekran
           (room.gameMode === "xox" || String(room.gameMode || "").startsWith("xox-")) ? "onlineXox" :
           // Paket 16 — Online 5 Kulüp
           room.gameMode === "five" ? "onlineFive" :
+          // Paket 47 — Online Uzun Çizgi ("cizgi" 5×5, "cizgi-4", "cizgi-6")
+          String(room.gameMode || "").startsWith("cizgi") ? "onlineCizgi" :
           // 12 Eylül 2026: "letter2" burada hiç yoktu — o modu seçen oyuncu
           // varsayılana düşüp TAMAMEN FARKLI bir oyuna (Düello) gidiyordu.
           (room.gameMode === "letter" || room.gameMode === "letter2") ? "onlineLetter" : "onlineDuel";
@@ -433,6 +439,18 @@ function getOnlineFiveRoute() {
     );
   };
 }
+// Paket 47 (14 Aralık 2026) — Online Uzun Çizgi (lib/uzunCizgi.js, aynı oda katmanı)
+function getOnlineCizgiRoute() {
+  const Screen = require("./screens/UzunCizgiScreen").OnlineUzunCizgi;
+  return function OnlineCizgiRoute({ navigation, route }) {
+    return (
+      <RehberliOyun mod="onlineCizgi">
+        <Screen room={route.params?.room} onExit={() => onlineCikis(navigation, route.params?.room)} />
+      </RehberliOyun>
+    );
+  };
+}
+const getOnlineCizgiRouteBir = tekSefer(getOnlineCizgiRoute);
 // 5 Ekim 2026 (.29648) — asenkron meydan okuma (sunucusuz, kodla)
 const getMeydanOkumaRoute = tekSefer(() => withExit(require("./screens/MeydanOkumaScreen").default, { mod: "meydanOkuma" }));
 
@@ -537,6 +555,7 @@ function RootNavigator({ initialRouteName }) {
       <Stack.Screen name="onlineLetter" getComponent={getOnlineLetterRouteBir} />
       <Stack.Screen name="onlineXox" getComponent={getOnlineXoxRouteBir} />
       <Stack.Screen name="onlineFive" getComponent={getOnlineFiveRouteBir} />
+      <Stack.Screen name="onlineCizgi" getComponent={getOnlineCizgiRouteBir} />
       <Stack.Screen name="meydanOkuma" getComponent={getMeydanOkumaRoute} />
       <Stack.Screen name="dailyPuzzle" getComponent={getDailyPuzzleRouteBir} />
       <Stack.Screen name="xox" getComponent={getXoxRoute} />
@@ -544,6 +563,7 @@ function RootNavigator({ initialRouteName }) {
       <Stack.Screen name="gunlukIzgara" getComponent={getGunlukIzgaraRoute} />
       <Stack.Screen name="letterZincir" getComponent={getHarfZinciriRoute} />
       <Stack.Screen name="hayattaKal" getComponent={getHayattaKalRoute} />
+      <Stack.Screen name="uzunCizgi" getComponent={getUzunCizgiRoute} />
       <Stack.Screen name="sunucu" getComponent={getSunucuRoute} />
       <Stack.Screen name="gunlukKadro" getComponent={getGunlukKadroRoute} />
       <Stack.Screen name="kadro" getComponent={getKadroRoute} />

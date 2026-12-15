@@ -34,13 +34,7 @@ export default function ModVarsayilanlariPaneli() {
         const v = modVarsayilani(settings, modId);
         const acikMi = acik === modId;
         const renk = (MODE_COLORS[tanim.renk] || {}).main || COLORS.accent;
-        const ozet = [
-          `Zorluk ${v.zorluk}/10`,
-          tanim.sure ? (v.sure == null ? _t("Süresiz") : _t("{0} sn", [v.sure])) : null,
-          tanim.galibiyet != null ? (v.galibiyet === 0 ? _t("Sınırsız") : _t("{0} galibiyet", [v.galibiyet])) : null,
-          tanim.yontem ? (v.yontem === "voice" ? _t("Mikrofon") : _t("Klavye")) : null,
-          ...(tanim.ekler || []).map((e) => (e.ozet ? e.ozet(ekDegeri(settings, modId, e)) : null)),
-        ].filter(Boolean).join(" · ");
+        const ozet = modAyarOzeti(settings, modId);
         return (
           <View key={modId} style={[styles.kart, acikMi && { borderColor: renk }]}>
             <SoundPressable style={styles.baslikSatir} onPress={() => setAcik(acikMi ? null : modId)}>
@@ -53,10 +47,51 @@ export default function ModVarsayilanlariPaneli() {
             </SoundPressable>
             {acikMi ? (
               <View style={styles.icerik}>
+                <ModVarsayilanFormu modId={modId} />
+                <Text style={styles.not}>
+                  {zorlukEtiketi(v.zorluk)}{" "}{_t(
+                    "seviyede başlar. Oynamadan önce kurulum ekranında yine değiştirebilirsin."
+                  )}</Text>
+              </View>
+            ) : null}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+// Paket 49 — başlat penceresindeki "MAÇ AYARLARI" da aynı formu kullanıyor
+// (Kerem: "bu ayar işi offline'da da böyle kolay olmalı").
+export function modAyarOzeti(settings, modId) {
+  const tanim = MOD_TANIMLARI[modId];
+  if (!tanim) return "";
+  const v = modVarsayilani(settings, modId);
+  return [
+    _t("Zorluk {0}/10", [v.zorluk]),
+    tanim.sure ? (v.sure == null ? _t("Süresiz") : _t("{0} sn", [v.sure])) : null,
+    tanim.galibiyet != null ? (v.galibiyet === 0 ? _t("Sınırsız") : _t("{0} galibiyet", [v.galibiyet])) : null,
+    tanim.yontem ? (v.yontem === "voice" ? _t("Mikrofon") : _t("Klavye")) : null,
+    ...(tanim.ekler || []).map((e) => (e.ozet ? e.ozet(ekDegeri(settings, modId, e)) : null)),
+  ].filter(Boolean).join(" · ");
+}
+
+export function ModVarsayilanFormu({ modId }) {
+  const { settings, setSetting } = useAppSettings();
+  const tanim = MOD_TANIMLARI[modId];
+  if (!tanim) return null;
+  const v = modVarsayilani(settings, modId);
+  function yaz(alan, deger) {
+    const hepsi = { ...(settings.modVarsayilanlari || {}) };
+    hepsi[modId] = { ...(hepsi[modId] || {}), [alan]: deger };
+    setSetting("modVarsayilanlari", hepsi);
+  }
+  return (
+    <>
                 <KurulumBolum baslik={_t("ZORLUK")}>
                   <ZorlukSecici
                     deger={v.zorluk}
-                    onDegis={(z) => yaz(modId, "zorluk", z)}
+                    onDegis={(z) => yaz("zorluk", z)}
                     aciklama={() => tanim.zorlukNe}
                   />
                 </KurulumBolum>
@@ -66,7 +101,7 @@ export default function ModVarsayilanlariPaneli() {
                       key={modId + "-sure"}
                       secenekler={tanim.sure.secenekler}
                       deger={v.sure}
-                      onDegis={(d) => yaz(modId, "sure", d)}
+                      onDegis={(d) => yaz("sure", d)}
                       asgari={tanim.sure.asgari}
                       azami={tanim.sure.azami}
                       suresizVar={!!tanim.sure.suresizVar}
@@ -79,7 +114,7 @@ export default function ModVarsayilanlariPaneli() {
                     <SecimCipleri
                       secenekler={GALIBIYET_SECENEKLERI}
                       secili={v.galibiyet}
-                      onSec={(g) => yaz(modId, "galibiyet", g)}
+                      onSec={(g) => yaz("galibiyet", g)}
                     />
                   </KurulumBolum>
                 ) : null}
@@ -88,7 +123,7 @@ export default function ModVarsayilanlariPaneli() {
                     <SecimCipleri
                       secenekler={YONTEM_SECENEKLERI}
                       secili={v.yontem}
-                      onSec={(y) => yaz(modId, "yontem", y)}
+                      onSec={(y) => yaz("yontem", y)}
                     />
                   </KurulumBolum>
                 ) : null}
@@ -97,20 +132,11 @@ export default function ModVarsayilanlariPaneli() {
                     <SecimCipleri
                       secenekler={e.secenekler}
                       secili={ekDegeri(settings, modId, e)}
-                      onSec={(d) => yaz(modId, e.alan, d)}
+                      onSec={(d) => yaz(e.alan, d)}
                     />
                   </KurulumBolum>
                 ))}
-                <Text style={styles.not}>
-                  {zorlukEtiketi(v.zorluk)}{" "}{_t(
-                    "seviyede başlar. Oynamadan önce kurulum ekranında yine değiştirebilirsin."
-                  )}</Text>
-              </View>
-            ) : null}
-          </View>
-        );
-      })}
-    </View>
+    </>
   );
 }
 

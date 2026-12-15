@@ -50,7 +50,9 @@ hesaplanan **online puanın**, seçtiğin **takma adla** birlikte saklanır. Tak
 adın ve puanın, maç yaptığın rakibe ve uygulama içindeki **liderlik tablosunda
 diğer oyunculara görünür**. Bu yüzden takma ad olarak gerçek adını kullanmak
 zorunda değilsin; uygunsuz takma adlara izin verilmez. Arkadaş odasında (kodla)
-oynanan dostluk maçları puana sayılmaz.
+oynanan dostluk maçları puana sayılmaz. Rastgele eşleşmede uzun süre rakip
+bulunamazsa bilgisayar rakiple eşleşebilirsin; bu maçlar puanını çok az etkiler
+(maç başına en fazla ±5) ve liderlik tablosundaki maç sayına eklenmez.
 
 ### 2. Sesli cevaplar
 

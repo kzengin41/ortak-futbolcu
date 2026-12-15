@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React from "react";
 import { View, Text, TextInput, StyleSheet, Share } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -78,7 +79,7 @@ export function IsimliSkorTablosu({ modAdi, oyuncular, skorEtiketi = _t("puan"),
       ...sirali.map((o, n) => `${n === 0 && !berabere ? "🏆" : `${n + 1}.`} ${o.ad}: ${o.puan} ${skorEtiketi}`),
       _t("Sen de gel, rövanş var!"),
     ];
-    try { await Share.share({ message: satirlar.join("\n") }); } catch (e) {}
+    try { await Share.share({ message: paylasimaEkle(satirlar.join("\n")) }); } catch (e) {}
   }
 
   return (

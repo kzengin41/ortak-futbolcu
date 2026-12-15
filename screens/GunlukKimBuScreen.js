@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, ScrollView, Share } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -128,7 +129,7 @@ export default function GunlukKimBuScreen({ onExit, onExitSilent }) {
   }
 
   function paylas() {
-    Share.share({ message: paylasimMetni({ no: gun.no, masa, acik, yanlis: tahminler.length, dogru, puan }) }).catch(() => {});
+    Share.share({ message: paylasimaEkle(paylasimMetni({ no: gun.no, masa, acik, yanlis: tahminler.length, dogru, puan })) }).catch(() => {});
   }
 
   const cikis = onExitSilent || onExit;

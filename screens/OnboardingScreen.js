@@ -19,6 +19,7 @@ import { taninirlik } from "../lib/taninirlik";
 import { useCorrectSound, useWrongSound } from "../lib/useGameSounds";
 import { countryTr } from "../lib/countryNamesTr";
 import { PLAYER_NATIONALITY } from "../lib/playerNationality";
+import { esasUyruk } from "../lib/esasUyruk";
 import { COLORS, SPACING, RADIUS, TYPE, saydam, vurguZemini } from "../lib/theme";
 
 // ============================================================================
@@ -192,7 +193,7 @@ function DenemeTuru({ onBitti }) {
     setGirdi("");
   }
 
-  const uyruk = ornek && PLAYER_NATIONALITY[ornek.name] && PLAYER_NATIONALITY[ornek.name][0];
+  const uyruk = ornek && esasUyruk(ornek.name);
   const ulke = uyruk ? countryTr(uyruk) : null;
   return (
     <View style={s.sayfa}>

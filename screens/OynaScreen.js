@@ -105,6 +105,29 @@ const MODES = [
     ],
   },
   {
+    // Paket 47 (14 Aralık 2026, Kerem: "ekranda 4x4, 5x5, 6x6 gibi kareler olacak.
+    // karelerin içinde takımlar. takımdan takıma atlayarak en uzun çizgiyi yapmaca")
+    // — asıl hâli ONLINE (aynı tahta, aynı anda); tek başına antrenman da var.
+    key: "uzunCizgi",
+    ikon: "uzunCizgi",   // components/ModIkon.js
+    grup: "klasik",
+    title: _t("Uzun Çizgi"),
+    desc: _t("Kulüp tahtasında kulüpten kulübe atla, en uzun çizgiyi çek"),
+    kisa: _t("Kulüpten kulübe en uzun çizgi"),
+    icon: "git-network",
+    colorKey: "xox",
+    id: "uzunCizgi",
+    yeni: true,
+    options: [
+      { id: "online", rakip: "online", label: "5×5", alt: _t("Aynı tahta, aynı anda — en uzun çizgiyi çeken kazanır (3 dk)"), sekme: true, params: { mod: "cizgi" } },
+      { id: "online", rakip: "online", label: "4×4", alt: _t("Küçük tahta, 2,5 dakika"), sekme: true, params: { mod: "cizgi-4" } },
+      { id: "online", rakip: "online", label: "6×6", alt: _t("Büyük tahta, 3,5 dakika"), sekme: true, params: { mod: "cizgi-6" } },
+      { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 5×5"), kisaLabel: "5×5", alt: _t("Tek başına, rekorunu kır"), params: { boy: 5 } },
+      { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 4×4"), kisaLabel: "4×4", alt: _t("Küçük tahta, 2,5 dakika"), params: { boy: 4 } },
+      { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 6×6"), kisaLabel: "6×6", alt: _t("Büyük tahta, 3,5 dakika"), params: { boy: 6 } },
+    ],
+  },
+  {
     // Paket 46 (Kerem: "aşırı zevkli yapmak lazım" → "Rekabet: seri modu + meydan
     // okuma") — tek kişilik sonsuz Ortak Kulüp, 3 can, rekor ve meydan okuma kodu.
     key: "hayattaKal",
@@ -115,7 +138,6 @@ const MODES = [
     icon: "heart",
     colorKey: "teamTeam",
     id: "hayattaKal",
-    yeni: true,
   },
   {
     // 4 Ekim 2026 (.28709) — eski "Tek Telefon 2 Kişi" kartının yerine. 2 kişilik
@@ -196,7 +218,7 @@ const RAKIP_IKON = { cpu: "hardware-chip", yanimdaki: "people", online: "globe",
 // Sunucu modu Ortak Kulüp → "Yanımdakiler"de; Harf Zinciri İlk Harf'in içinde.
 // ============================================================================
 const VITRIN = MODES.find((m) => m.key === "teamTeam");
-const DIGERLERI = ["hayattaKal", "whoAmI", "fiveClubs", "xox", "letters"].map((k) => MODES.find((m) => m.key === k));
+const DIGERLERI = ["uzunCizgi", "hayattaKal", "whoAmI", "fiveClubs", "xox", "letters"].map((k) => MODES.find((m) => m.key === k));
 
 // 3 Ekim 2026 — bu ekran artık ana sayfa DEĞİL, "Tüm Modlar" sayfası (yeni ana
 // sayfa: screens/AnaSayfaScreen.js). Seviye şeridi, "Hemen Oyna" kartı ve

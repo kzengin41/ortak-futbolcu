@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Pressable, Share, Animated, ScrollView } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -201,7 +202,7 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
 
   const benimKod = kodla({ tohum, skor });
   const paylasim = paylasimMetni({ skor, puan, kod: benimKod, hedef });
-  async function meydanOku() { try { await Share.share({ message: paylasim }); } catch (e) {} }
+  async function meydanOku() { try { await Share.share({ message: paylasimaEkle(paylasim, { tur: "hk", kod: benimKod }) }); } catch (e) {} }
 
   const canlar = (
     <View style={s.canlar}>

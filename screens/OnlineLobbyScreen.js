@@ -12,12 +12,17 @@ import OyunBaslatPenceresi from "../components/OyunBaslat";
 import { ModKaro, ModIzgarasi, BolumBasligi } from "../components/ModKaro";
 import { gununModu } from "../lib/gununModu";
 // Online mod kimliği → günün modu grubu (2× XP rozeti için)
-const ONLINE_GRUP = { classic: "ortak", five: "five", xox: "xox", whoami: "kimbu", letter: "harf", letter2: "harf" };
+const ONLINE_GRUP = { classic: "ortak", five: "five", xox: "xox", whoami: "kimbu", letter: "harf", letter2: "harf", cizgi: "ortak" };
 import { useEslesmeProfili } from "../lib/useEslesmeProfili";
 import { standartProfil } from "../lib/eslesmeProfili";
 import {
   odaKur, odaAktifOlunca, odayiKapat, koduylaKatil, rastgeleOdaBul, kulupKimlikleri, odaNesnesi,
+  odayiKapatDogrula, botOdasi,
 } from "../lib/onlineLobi";
+import { BOT_MODLARI, BOT_BEKLEME_SN } from "../lib/botRakip";
+import { useAppSettings } from "../lib/SettingsContext";
+import { kuralAilesi, kayitliKurallar } from "../lib/onlineKurallar";
+import { davetMetni } from "../lib/paylasim";
 import { gecmis as meydanGecmisi } from "../lib/meydanOkuma";
 import LiderlikPenceresi, { DereceRozeti } from "../components/LiderlikPenceresi";
 import AdSecPenceresi from "../components/AdSecPenceresi";
@@ -74,7 +79,7 @@ export const GAME_MODES = [
   ), icon: "create", colorKey: "teamCountry" },
   // Paket 32 — Online Kulüp × Ülke (screens/OnlineUlkeScreen.js); kartı yok, Ortak Kulüp'ün türü.
   { id: "country", ikon: "ulkeKulup", grup: "ortak", gizli: true, label: _t("Ortak Kulüp · Kulüp × Ülke"), desc: _t("O ülkeden, o kulüpte oynamış futbolcuyu rakibinden önce yaz"), icon: "earth", colorKey: "teamCountry" },
-  { id: "five", kisa: _t("Aynı anda gizli cevap, 3 tur"), ikon: "besKulup", grup: "ortak", label: _t("5 Kulüp"), desc: _t("Aynı anda gizli cevap, en çok kulübü tutturan alır"), icon: "podium", colorKey: "fiveClubs", rozet: _t("YENİ") },
+  { id: "five", kisa: _t("Aynı anda gizli cevap, 3 tur"), ikon: "besKulup", grup: "ortak", label: _t("5 Kulüp"), desc: _t("Aynı anda gizli cevap, en çok kulübü tutturan alır"), icon: "podium", colorKey: "fiveClubs" },
   { id: "xox", kisa: _t("3×3 ızgara, sırayla kare kap"), ikon: "xox", grup: "ortak", label: _t("Futbolcu XOX"), desc: _t("3×3 ızgara, sırayla kare kap"), icon: "grid", colorKey: "xox" },
   // Paket 37 (Kerem: "online xox'te de başarı x takım ülke x takım gibi modlar var mı?
   // offlinedakilerin onlineda da olması lazım") — XOX ızgara türleri; kartı yok,
@@ -82,6 +87,12 @@ export const GAME_MODES = [
   { id: "xox-ulke", ikon: "xox", grup: "ortak", gizli: true, label: _t("Futbolcu XOX · Kulüp + Ülke"), desc: _t("Satır ve sütunlarda kulüpler ve ülkeler"), icon: "grid", colorKey: "xox" },
   { id: "xox-basari", ikon: "xox", grup: "ortak", gizli: true, label: _t("Futbolcu XOX · Kulüp + Başarı"), desc: _t("Satır ve sütunlarda kulüpler ve kupalar"), icon: "grid", colorKey: "xox" },
   { id: "xox-karma", ikon: "xox", grup: "ortak", gizli: true, label: _t("Futbolcu XOX · Karma"), desc: _t("Kulüp, ülke ve başarı karışık"), icon: "grid", colorKey: "xox" },
+  // Paket 47 (Kerem: "4x4, 5x5, 6x6 kareler … takımdan takıma atlayarak en uzun
+  // çizgi") — game_mode "cizgi" (5×5), türleri "cizgi-4" ve "cizgi-6"; ekran
+  // screens/UzunCizgiScreen.js (OnlineUzunCizgi), kurallar lib/uzunCizgi.js.
+  { id: "cizgi", kisa: _t("Kulüpten kulübe en uzun çizgiyi çek"), ikon: "uzunCizgi", grup: "ortak", label: _t("Uzun Çizgi"), desc: _t("Aynı kulüp tahtası, aynı anda: ortak futbolcuyla kulüpten kulübe atla, en uzun çizgiyi çeken kazanır"), icon: "git-network", colorKey: "xox", rozet: _t("YENİ") },
+  { id: "cizgi-4", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · 4×4"), desc: _t("Küçük tahta, 2,5 dakika"), icon: "git-network", colorKey: "xox" },
+  { id: "cizgi-6", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · 6×6"), desc: _t("Büyük tahta, 3,5 dakika"), icon: "git-network", colorKey: "xox" },
   { id: "whoami", kisa: _t("Aynı masada ipucu düellosu"), ikon: "kimBu", grup: "bilgi", label: _t("Kim Bu Futbolcu?"), desc: _t("İpuçlarından gizli futbolcuyu bil"), icon: "help-circle", colorKey: "whoAmI" },
   { id: "letter", kisa: _t("Harfle başlayan futbolcuyu ilk sen bul"), ikon: "ilkHarf", grup: "bilgi", label: _t("İlk Harften Bul"), desc: _t("Harfle başlayan futbolcuyu bul"), icon: "text", colorKey: "letters" },
   { id: "letter2", kisa: _t("Harfleri siz seçin, yarış başlasın"), ikon: "harfiSenSec", grup: "bilgi", label: _t("Harfi Sen Seç"), desc: _t("Harfleri siz belirleyin, yarış başlasın"), icon: "create-outline", colorKey: "letters" },
@@ -91,7 +102,7 @@ const GRUPLAR = [
   { id: "bilgi", baslik: _t("Bilgi & Hız"), ikon: "bulb" },
 ];
 // Kulüp kimliği (allowedClubIds) gerektirmeyen modlar: kendi üreticileri var.
-const KULUPSUZ = new Set(["xox", "xox-ulke", "xox-basari", "xox-karma", "five"]);
+const KULUPSUZ = new Set(["xox", "xox-ulke", "xox-basari", "xox-karma", "five", "cizgi", "cizgi-4", "cizgi-6"]);
 // Hızlı Eşleş'te aranacak modlar: bu sürümün oynayabildiği bütün online modlar.
 const HIZLI_MODLAR = GAME_MODES.map((m) => m.id);
 // Lobideki bir mod kartının başlat sayfası için mod nesnesi (OyunBaslat biçimi).
@@ -107,6 +118,13 @@ const XOX_TURLER = [
   { mod: "xox-basari", label: _t("Kulüp + Başarı"), alt: _t("Bazı satır/sütunlar kupa: o kulüpte oynamış, o kupayı kazanmış biri") },
   { mod: "xox-karma", label: _t("Karma"), alt: _t("Kulüp, ülke ve başarı karışık") },
 ];
+// Paket 47 — Uzun Çizgi tahta boyları
+const CIZGI_TURLER = [
+  { mod: "cizgi-4", label: "4×4", alt: _t("Küçük tahta, 2,5 dakika") },
+  { mod: "cizgi", label: "5×5", alt: _t("Standart tahta, 3 dakika (dereceli maçlar bununla)") },
+  { mod: "cizgi-6", label: "6×6", alt: _t("Büyük tahta, 3,5 dakika") },
+];
+const cizgiMi = (id) => typeof id === "string" && (id === "cizgi" || id.startsWith("cizgi-"));
 const _baslatOnbellek = new Map();   // aynı kart → aynı nesne (pencere her çizimde sıfırlanmasın)
 export function onlineBaslatModu(m) {
   if (!m) return null;
@@ -116,13 +134,14 @@ export function onlineBaslatModu(m) {
 function baslatModuKur(m) {
   const ortak = m.id === "classic" || m.id === "country" || m.id === "draft";
   const xox = xoxMu(m.id);
-  const turler = ortak ? ORTAK_TURLER : xox ? XOX_TURLER : null;
+  const cizgi = cizgiMi(m.id);
+  const turler = ortak ? ORTAK_TURLER : xox ? XOX_TURLER : cizgi ? CIZGI_TURLER : null;
   const options = turler
     ? turler.map((t) => ({ id: t.mod, rakip: "online", label: t.label, alt: t.alt, sekme: true, params: { mod: t.mod } }))
     : [{ id: m.id, rakip: "online", label: m.label, alt: m.desc, sekme: true, params: { mod: m.id } }];
   return {
-    key: `online-${ortak ? "ortak" : xox ? "xox" : m.id}`,
-    title: ortak ? _t("Ortak Kulüp") : xox ? _t("Futbolcu XOX") : m.label,
+    key: `online-${ortak ? "ortak" : xox ? "xox" : cizgi ? "cizgi" : m.id}`,
+    title: ortak ? _t("Ortak Kulüp") : xox ? _t("Futbolcu XOX") : cizgi ? _t("Uzun Çizgi") : m.label,
     ikon: ortak ? "ortakKulup" : m.ikon,
     icon: m.icon,
     options,
@@ -141,6 +160,9 @@ export function eslesmePenceresi(gecenSn) {
 const YOKLAMA_MS = 6000;             // beklerken daha eski bir rastgele oda var mı?
 
 export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, modIstegi }) {
+  // Paket 49 — maç kuralları (başlat penceresindeki MAÇ AYARLARI) cihazda saklı.
+  const { settings: appSettings } = useAppSettings();
+  const kurallarFor = (mod) => { const a = kuralAilesi(mod); return a ? kayitliKurallar(appSettings, a) : null; };
   const gunun = gununModu();   // Paket 34: 2× XP rozeti
   const baslangicModu = modIstegi && modIstegi.mod;
   const eslesme = useEslesmeProfili();
@@ -165,6 +187,8 @@ export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, m
   const [sonMeydan, setSonMeydan] = useState(null);
   const birakRef = useRef(null);
   const odaRef = useRef(null);
+  const botSnRef = useRef(20);
+  const botaGeciyorRef = useRef(false);
   const canliRef = useRef(true);
 
   // Tüm Modlar → "XOX Online" gibi girişler o modun penceresini açık getirir.
@@ -224,7 +248,7 @@ export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, m
     const profil = rastgele ? standartProfil() : eslesme.derlenmis;
     const allowedClubIds = KULUPSUZ.has(mod) ? null : await kulupKimlikleri(profil.onlineKapsam());
     const puan = derece && Number.isFinite(derece.puan) ? derece.puan : null;
-    const satir = await odaKur({ gameMode: mod, isRanked: rastgele, allowedClubIds, rastgele, puan: rastgele ? puan : null });
+    const satir = await odaKur({ gameMode: mod, isRanked: rastgele, allowedClubIds, rastgele, puan: rastgele ? puan : null, kurallar: kurallarFor(mod) });
     if (!canliRef.current) { odayiKapat(satir.id); return null; }
     odaRef.current = satir;
     setOda(satir);
@@ -254,6 +278,8 @@ export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, m
     setEkran("arama");
     setGecen(0);
     gecenRef.current = 0;
+    // Paket 47 — bu sürede gerçek rakip çıkmazsa bot (desteklenen modlarda)
+    botSnRef.current = Math.round(BOT_BEKLEME_SN[0] + Math.random() * (BOT_BEKLEME_SN[1] - BOT_BEKLEME_SN[0]));
     try {
       const puan = derece && Number.isFinite(derece.puan) ? derece.puan : null;
       const bulunan = await rastgeleOdaBul({ gameMode: mod, modlar: herMod ? HIZLI_MODLAR : null, isRanked: true, puan, pencere: eslesmePenceresi(0) });
@@ -265,6 +291,26 @@ export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, m
       hataGoster(e);
     }
   }
+
+  // Paket 47 (Kerem: "online modda rakip yokken cpu ile eşleşsin. yalancı bir
+  // isim versin, insan gibi davransın, elo'yu çok etkilemesin") — süre dolunca
+  // kendi odamızı kapatır (biri tam o an girdiyse gerçek maç sürer) ve bot
+  // odasıyla maçı başlatır. Hızlı Eşleş'te bot Ortak Kulüp oynar.
+  useEffect(() => {
+    if (ekran !== "arama" || !oda || gecen < botSnRef.current || botaGeciyorRef.current) return;
+    const mod = hizli ? "classic" : gameMode;
+    if (!BOT_MODLARI.has(mod)) return;
+    botaGeciyorRef.current = true;
+    (async () => {
+      const kapandi = await odayiKapatDogrula(oda.id);
+      if (!kapandi || !canliRef.current) { botaGeciyorRef.current = false; return; }
+      odaRef.current = null;
+      const puan = derece && Number.isFinite(derece.puan) ? derece.puan : 1000;
+      hazir(botOdasi(mod, puan, kurallarFor(mod)));
+      botaGeciyorRef.current = false;
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ekran, oda, gecen, hizli, gameMode]);
 
   // Arama sürerken: sayaç + daha önce kurulmuş bir rastgele oda çıktı mı?
   useEffect(() => {
@@ -314,10 +360,8 @@ export default function OnlineLobbyScreen({ onRoomReady, onCpu, onMeydanOkuma, m
   function koduPaylas() {
     if (!oda) return;
     const mod = GAME_MODES.find((m) => m.id === gameMode);
-    Share.share({ message: _t(
-      "⚽ 3-2-1: Bitir İşi — benimle online {0} oyna!\nUygulamada Online → Kodla Katıl: {1}",
-      [mod ? mod.label : "", oda.code]
-    ) }).catch(() => {});
+    // Paket 49 — mesajda uygulamayı indirtecek bağlantı (oda kodu sayfada da görünür).
+    Share.share({ message: davetMetni({ mod: mod ? mod.label : "", kod: oda.code }) }).catch(() => {});
   }
 
   function cpuyaGec() {

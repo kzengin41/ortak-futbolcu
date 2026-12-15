@@ -27,7 +27,8 @@ export default function OnlineMacSonu({
   oda, macNo,
 }) {
   const hal = halDisaridan || rovansHali(durum, benKimim, rakipVar);
-  const [rakipAd, setRakipAd] = useState(null);
+  // Paket 47 — bot maçında rakibin adı odanın içinde (sunucuda kartı yok).
+  const [rakipAd, setRakipAd] = useState((oda && oda.bot && oda.bot.ad) || null);
   // Paket 36 — rövanş daveti ayrı bir pencerede (kartın altındaki küçük yazı
   // gözden kaçıyordu). "Şimdi değil" pencereyi kapatır; düğme yine KABUL ET kalır.
   const [davetKapali, setDavetKapali] = useState(false);

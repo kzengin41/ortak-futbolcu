@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-2-1: Bitir İşi — Uygulamayı indir</title>
+<meta name="description" content="Ortak futbolcuyu ilk sen bul! 3-2-1: Bitir İşi futbol bilgi oyunu — App Store ve Google Play'de ücretsiz.">
+<meta property="og:title" content="3-2-1: Bitir İşi">
+<meta property="og:description" content="Ortak futbolcuyu ilk sen bul! Arkadaşına meydan oku — ücretsiz indir.">
+<meta property="og:image" content="https://kzengin41.github.io/ortak-futbolcu/indir/ikon.png">
+<meta property="og:type" content="website">
+<link rel="icon" href="ikon.png">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: radial-gradient(120% 80% at 50% 0%, #17324A 0%, #0B1620 60%);
+    color: #F3F7FA; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    display: flex; align-items: center; justify-content: center; padding: 28px 20px;
+  }
+  main { width: 100%; max-width: 420px; text-align: center; }
+  .ikon { width: 104px; height: 104px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  h1 { font-size: 28px; line-height: 1.2; margin: 18px 0 6px; }
+  .alt { color: #A9BACB; margin: 0 0 24px; }
+  .kod-kutu { background: #16222E; border: 1px solid #28394B; border-radius: 18px; padding: 18px 16px; margin: 0 0 22px; }
+  .kod-etiket { color: #A9BACB; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .kod { font-size: 36px; font-weight: 900; letter-spacing: .18em; color: #7CFF5C; margin: 6px 0 4px; word-break: break-all; }
+  .kod-not { color: #C9D6E2; font-size: 14px; margin: 0; }
+  .dugme { display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none;
+           border-radius: 999px; padding: 15px 18px; font-weight: 900; font-size: 17px; margin: 0 0 12px; }
+  .ana { background: #FFD43B; color: #10202E; }
+  .ikincil { background: rgba(255,255,255,.08); color: #F3F7FA; }
+  .not { color: #8CA0B3; font-size: 13px; margin-top: 18px; }
+  .gizli { display: none; }
+  footer { margin-top: 28px; font-size: 12px; color: #6F8498; }
+  footer a { color: #8CA0B3; }
+</style>
+</head>
+<body>
+<main>
+  <img class="ikon" src="ikon.png" alt="3-2-1: Bitir İşi">
+  <h1>3-2-1: Bitir İşi</h1>
+  <p class="alt">Ortak futbolcuyu ilk sen bul. Ücretsiz.</p>
+
+  <div id="kodKutu" class="kod-kutu gizli">
+    <div id="kodEtiket" class="kod-etiket">Oda kodu</div>
+    <div id="kod" class="kod"></div>
+    <p id="kodNot" class="kod-not"></p>
+  </div>
+
+  <a id="ios" class="dugme ana" href="https://apps.apple.com/tr/app/id6824947179">&#63743; App Store'dan indir</a>
+  <a id="android" class="dugme ana" href="https://play.google.com/store/apps/details?id=com.kerem.ortakfutbolcu">▶ Google Play'den indir</a>
+
+  <p id="yonNot" class="not gizli">Mağazaya yönlendiriliyorsun… Açılmazsa yukarıdaki düğmeye dokun.</p>
+  <footer><a href="../">Gizlilik politikası</a></footer>
+</main>
+<script>
+(function () {
+  // Paket 49 — paylaşılan her mesajdaki bağlantı buraya gelir.
+  // ?oda=KOD (online oda), ?meydan=KOD (meydan okuma), ?hk=KOD (Hayatta Kal)
+  var q = new URLSearchParams(location.search);
+  var temiz = function (s) { return String(s || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 24).toUpperCase(); };
+  var TURLER = {
+    oda: ["Oda kodu", "Uygulamayı aç → Online → Kodla Katıl → bu kodu yaz."],
+    meydan: ["Meydan okuma kodu", "Uygulamayı aç → Online → Meydan Okuma → Kodu Gir."],
+    hk: ["Hayatta Kal kodu", "Uygulamayı aç → Oyna → Hayatta Kal → kodu gir."]
+  };
+  var kodVar = false;
+  for (var tur in TURLER) {
+    var k = temiz(q.get(tur));
+    if (!k) continue;
+    document.getElementById("kodEtiket").textContent = TURLER[tur][0];
+    document.getElementById("kod").textContent = k;
+    document.getElementById("kodNot").textContent = TURLER[tur][1] + " Uygulama yoksa önce indir.";
+    document.getElementById("kodKutu").classList.remove("gizli");
+    kodVar = true;
+    break;
+  }
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document);
+  var android = /Android/i.test(ua);
+  var iosA = document.getElementById("ios"), andA = document.getElementById("android");
+  if (ios) { andA.className = "dugme ikincil"; andA.parentNode.insertBefore(iosA, andA); }
+  else if (android) { iosA.className = "dugme ikincil"; iosA.parentNode.insertBefore(andA, iosA); }
+  // Kod yoksa telefonda doğrudan mağazaya git; kod varsa kullanıcı kodu görsün.
+  if (!kodVar && (ios || android)) {
+    document.getElementById("yonNot").classList.remove("gizli");
+    setTimeout(function () { location.href = (ios ? iosA : andA).href; }, 900);
+  }
+})();
+</script>
+</body>
+</html>

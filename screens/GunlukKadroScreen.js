@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, Share, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -139,7 +140,7 @@ export default function GunlukKadroScreen({ onExit, onExitSilent }) {
   }
 
   async function paylas() {
-    try { await Share.share({ message: kadroPaylasim(kadro.no, kadro, bulunan, sureYaz(gecen), toplamIpucu(ipuclari)) }); } catch (e) {}
+    try { await Share.share({ message: paylasimaEkle(kadroPaylasim(kadro.no, kadro, bulunan, sureYaz(gecen), toplamIpucu(ipuclari))) }); } catch (e) {}
   }
 
   if (!kadro) {

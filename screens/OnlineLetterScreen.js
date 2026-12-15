@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { odaKurallari } from "../lib/onlineKurallar";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   View, Text, TextInput, StyleSheet, ScrollView,
@@ -27,7 +28,7 @@ import OnlineMacSonu from "../components/OnlineMacSonu";
 import RakipAyrildi from "../components/RakipAyrildi";
 import {
   baslangicDurumu, aksiyonuIsle, kurHarfHaritasi, ALFABE,
-  HEDEF_PUAN, TUR_ARASI_MS, HARF_GOSTERIM_MS, YARIS_SURESI_MS,
+  HEDEF_PUAN, TUR_ARASI_MS, HARF_GOSTERIM_MS, YARIS_SURESI_MS, yarisSuresiMs, hedefPuan,
 } from "../lib/onlineLetter";
 import TimerBar from "../components/TimerBar";
 
@@ -83,6 +84,7 @@ export default function OnlineLetterScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    kurallar: odaKurallari(room),
   });
 
   const [girdi, setGirdi] = useState("");
@@ -122,7 +124,7 @@ export default function OnlineLetterScreen({ room, onExit }) {
   }, [faz]);
   useEffect(() => {
     if (!hostMuyum || faz !== "yaris") return;
-    const kalan = Math.max(0, (durum.cevapBitis || Date.now() + YARIS_SURESI_MS) - Date.now()) + 50;
+    const kalan = Math.max(0, (durum.cevapBitis || Date.now() + yarisSuresiMs(durum)) - Date.now()) + 50;
     const t = setTimeout(() => guncelle((d) => aksiyonuIsle(d, { tip: "sureDoldu" }, 1, baglamRef.current)), kalan);
     return () => clearTimeout(t);
   }, [hostMuyum, faz, durum?.turNo, durum?.cevapBitis, guncelle]);
@@ -243,7 +245,7 @@ export default function OnlineLetterScreen({ room, onExit }) {
           </View>
           <View style={styles.turKutu}>
             <Text style={styles.turEtiket}>{_t("TUR")}{" "}{durum.turNo}</Text>
-            <Text style={styles.hedefEtiket}>{HEDEF_PUAN}{" "}{_t("puana ilk ulaşan kazanır")}</Text>
+            <Text style={styles.hedefEtiket}>{hedefPuan(durum)}{" "}{_t("puana ilk ulaşan kazanır")}</Text>
             {!rakipVar && <Text style={styles.kopukEtiket}>{_t("rakip bağlı değil")}</Text>}
           </View>
           <View style={styles.skorKutu}>
@@ -313,7 +315,7 @@ export default function OnlineLetterScreen({ room, onExit }) {
             <>
               <Text style={styles.aciklama}>{_t("Adı")}{" "}{durum.harfP1}{_t(", soyadı")}{" "}{durum.harfP2}{" "}{_t("ile başlayan bir futbolcu (ya da tersi) — ilk yazan puanı alır")}</Text>
               {(() => {
-                const toplam = Math.round(YARIS_SURESI_MS / 1000);
+                const toplam = Math.round(yarisSuresiMs(durum) / 1000);
                 const kalan = Math.max(0, toplam - Math.floor((simdi - yarisAnRef.current.t) / 1000));
                 return (
                   <>

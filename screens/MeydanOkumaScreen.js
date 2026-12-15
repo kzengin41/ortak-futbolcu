@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { paylasimaEkle } from "../lib/paylasim";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, ScrollView, Share } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -193,7 +194,7 @@ export default function MeydanOkumaScreen({ kod, onExit, onExitSilent }) {
     const dogru = sonuclar.filter((x) => x.ad).length;
     const sure = Math.round(sonuclar.reduce((t, x) => t + x.sure, 0));
     const benimKod = kodla({ tohum, dogru, sure });
-    const paylas = () => Share.share({ message: paylasimMetni({ kod: benimKod, dogru, sure, rakip }) }).catch(() => {});
+    const paylas = () => Share.share({ message: paylasimaEkle(paylasimMetni({ kod: benimKod, dogru, sure, rakip }), { tur: "meydan", kod: benimKod }) }).catch(() => {});
     const ozet = (
       <View style={s.ozetKutu}>
         {sonuclar.map((x, i) => (

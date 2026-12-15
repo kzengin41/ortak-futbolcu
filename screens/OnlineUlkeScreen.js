@@ -1,4 +1,5 @@
 import { _t } from "../lib/dil";
+import { odaKurallari } from "../lib/onlineKurallar";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Text, TextInput, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,7 +18,7 @@ import OnlineMacSonu from "../components/OnlineMacSonu";
 import RakipAyrildi from "../components/RakipAyrildi";
 import { COLORS, RADIUS, SPACING, TYPE, saydam } from "../lib/theme";
 import { PLAYERS } from "../lib/players";
-import { buildSuggestIndex, suggestPlayers, computeCountryTeamPool } from "../lib/gameEngine";
+import { buildSuggestIndex, suggestPlayers, computeCountryTeamPool, computeRoundPool, generateRound } from "../lib/gameEngine";
 import { useCorrectSound, useWrongSound } from "../lib/useGameSounds";
 import { unlockPlayer } from "../lib/pokedex";
 import { recordRound } from "../lib/stats";
@@ -27,7 +28,7 @@ import { useEslesmeProfili } from "../lib/useEslesmeProfili";
 import { standartProfil } from "../lib/eslesmeProfili";
 import {
   baslangicDurumu, aksiyonuIsle, ornekCevaplar, hakkiBittiMi,
-  TUR_SURESI_MS, TUR_ARASI_MS, HEDEF_PUAN, YANLIS_HAKKI, ZORLUK,
+  TUR_SURESI_MS, TUR_ARASI_MS, HEDEF_PUAN, YANLIS_HAKKI, ZORLUK, turSuresiMs, hedefPuan,
 } from "../lib/onlineUlke";
 
 // ============================================================================
@@ -49,13 +50,26 @@ export default function OnlineUlkeScreen({ room, onExit }) {
   // Dereceli: herkes aynı (Dengeli) havuz; arkadaş odası: kuranın profili (host üretir).
   const eslesme = useEslesmeProfili();
   const profil = room && room.isRanked ? standartProfil() : eslesme.derlenmis;
+  // Paket 47 — bot maçında "classic" (Kulüp × Kulüp) da bu ekranda oynanır.
+  const klasik = room && room.gameMode === "classic";
   const havuz = useMemo(
-    () => (benKimim === 1 ? computeCountryTeamPool(PLAYERS, profil, ZORLUK) : null),
+    () => (benKimim === 1 ? (klasik ? computeRoundPool(PLAYERS, profil, ZORLUK) : computeCountryTeamPool(PLAYERS, profil, ZORLUK)) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [benKimim, profil && profil.anahtar]
+    [benKimim, klasik, profil && profil.anahtar]
   );
   const baglamRef = useRef(null);
-  baglamRef.current = { havuz, veriSeti: PLAYERS, izinliKulupler: profil };
+  baglamRef.current = {
+    havuz, veriSeti: PLAYERS, izinliKulupler: profil,
+    klasikTur: klasik ? (kullanilan) => {
+      for (let i = 0; i < 20; i++) {
+        const g = generateRound(havuz, PLAYERS, kullanilan, profil.kapsam, ZORLUK);
+        if (!g) return null;
+        if ((g.validAnswers || []).length >= 2) return g;
+        kullanilan.add(g.key);
+      }
+      return null;
+    } : null,
+  };
 
   const aksiyonIsle = useCallback(
     rovansli((durum, aksiyon, kimden) => aksiyonuIsle(durum, aksiyon, kimden, baglamRef.current)),
@@ -67,6 +81,8 @@ export default function OnlineUlkeScreen({ room, onExit }) {
     benKimim,
     baslangicDurumu: ilkDurum,
     aksiyonIsle,
+    bot: room.bot || null,
+    kurallar: odaKurallari(room),
   });
 
   const [girdi, setGirdi] = useState("");
@@ -183,25 +199,25 @@ export default function OnlineUlkeScreen({ room, onExit }) {
       <KlavyeAlani style={{ flex: 1 }}>
         <OyunUstCubugu
           baslik={_t("Ortak Kulüp")}
-          alt={_t("Kulüp × Ülke · Online · Tur {0}", [durum.turNo])}
+          alt={klasik ? _t("Kulüp × Kulüp · Online · Tur {0}", [durum.turNo]) : _t("Kulüp × Ülke · Online · Tur {0}", [durum.turNo])}
           onCikis={faz === "macSonu" ? null : onExit}
         />
         <SkorSeridi
           sol={{ etiket: _t("SEN"), puan: skorSen, renk: COLORS.accent }}
           sag={{ etiket: _t("RAKİP"), puan: skorRakip, renk: COLORS.cta }}
-          orta={!rakipVar ? _t("rakip bağlı değil") : _t("{0}'te biter", [HEDEF_PUAN])}
+          orta={!rakipVar ? _t("rakip bağlı değil") : _t("{0}'te biter", [hedefPuan(durum)])}
         />
 
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: SPACING.lg }} keyboardShouldPersistTaps="handled">
           {faz !== "macSonu" ? (
-            <EslesmeKarti sol={{ tip: "ulke", ad: durum.ulke }} sag={{ tip: "kulup", ad: durum.kulup }} />
+            <EslesmeKarti sol={durum.sol || { tip: "ulke", ad: durum.ulke }} sag={durum.sag || { tip: "kulup", ad: durum.kulup }} />
           ) : null}
 
           {faz === "cevap" ? (
             <>
-              <Text style={styles.kural}>{_t("Vatandaşlık ya da milli takım — ikisi de geçer")}</Text>
+              {!klasik ? <Text style={styles.kural}>{_t("Futbolcunun esas ülkesi geçer (oynadığı milli takım)")}</Text> : null}
               <View style={{ marginTop: SPACING.md }}>
-                <TimerBar current={kalanSn} total={Math.round(TUR_SURESI_MS / 1000)} />
+                <TimerBar current={kalanSn} total={Math.round(turSuresiMs(durum) / 1000)} />
               </View>
               <View style={styles.hakSatir}>
                 <View style={styles.hakTaraf}>
