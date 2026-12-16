@@ -270,6 +270,8 @@ const getHarfZinciriRoute = tekSefer(() => withExit(require("./screens/HarfZinci
 const getHayattaKalRoute = tekSefer(() => withExit(require("./screens/HayattaKalScreen").default, { aktif: "hayattaKal" }));
 // Paket 47 — Uzun Çizgi antrenmanı (tek kişi; route param `boy`: 4 | 5 | 6)
 const getUzunCizgiRoute = tekSefer(() => withExit(require("./screens/UzunCizgiScreen").default, { mod: "uzunCizgi" }));
+// Paket 50 — Combo antrenmanı (Uzun Çizgi'nin alternatifi; route param `boy`: 5 | 6)
+const getKomboRoute = tekSefer(() => withExit(require("./screens/KomboScreen").default, { mod: "kombo" }));
 // 4 Ekim 2026 (.28709) — Sunucu modu: 2–6 kişi, tek telefon, sunucu okur.
 // 4 Ekim 2026 (.29452/.29833) — Günün Kadrosu (günlük, ilerleme kaydedilir) ve
 // Ansiklopedi → Takımlar'dan açılan kadro sayfası.
@@ -303,6 +305,8 @@ function OnlineRoute({ navigation, route }) {
           room.gameMode === "five" ? "onlineFive" :
           // Paket 47 — Online Uzun Çizgi ("cizgi" 5×5, "cizgi-4", "cizgi-6")
           String(room.gameMode || "").startsWith("cizgi") ? "onlineCizgi" :
+          // Paket 50 — Online Combo ("kombo" 5×5, "kombo-6")
+          String(room.gameMode || "").startsWith("kombo") ? "onlineKombo" :
           // 12 Eylül 2026: "letter2" burada hiç yoktu — o modu seçen oyuncu
           // varsayılana düşüp TAMAMEN FARKLI bir oyuna (Düello) gidiyordu.
           (room.gameMode === "letter" || room.gameMode === "letter2") ? "onlineLetter" : "onlineDuel";
@@ -451,6 +455,18 @@ function getOnlineCizgiRoute() {
   };
 }
 const getOnlineCizgiRouteBir = tekSefer(getOnlineCizgiRoute);
+// Paket 50 — Online Combo (lib/kombo.js)
+function getOnlineKomboRoute() {
+  const Screen = require("./screens/KomboScreen").OnlineKombo;
+  return function OnlineKomboRoute({ navigation, route }) {
+    return (
+      <RehberliOyun mod="onlineKombo">
+        <Screen room={route.params?.room} onExit={() => onlineCikis(navigation, route.params?.room)} />
+      </RehberliOyun>
+    );
+  };
+}
+const getOnlineKomboRouteBir = tekSefer(getOnlineKomboRoute);
 // 5 Ekim 2026 (.29648) — asenkron meydan okuma (sunucusuz, kodla)
 const getMeydanOkumaRoute = tekSefer(() => withExit(require("./screens/MeydanOkumaScreen").default, { mod: "meydanOkuma" }));
 
@@ -556,6 +572,7 @@ function RootNavigator({ initialRouteName }) {
       <Stack.Screen name="onlineXox" getComponent={getOnlineXoxRouteBir} />
       <Stack.Screen name="onlineFive" getComponent={getOnlineFiveRouteBir} />
       <Stack.Screen name="onlineCizgi" getComponent={getOnlineCizgiRouteBir} />
+      <Stack.Screen name="onlineKombo" getComponent={getOnlineKomboRouteBir} />
       <Stack.Screen name="meydanOkuma" getComponent={getMeydanOkumaRoute} />
       <Stack.Screen name="dailyPuzzle" getComponent={getDailyPuzzleRouteBir} />
       <Stack.Screen name="xox" getComponent={getXoxRoute} />
@@ -564,6 +581,7 @@ function RootNavigator({ initialRouteName }) {
       <Stack.Screen name="letterZincir" getComponent={getHarfZinciriRoute} />
       <Stack.Screen name="hayattaKal" getComponent={getHayattaKalRoute} />
       <Stack.Screen name="uzunCizgi" getComponent={getUzunCizgiRoute} />
+      <Stack.Screen name="kombo" getComponent={getKomboRoute} />
       <Stack.Screen name="sunucu" getComponent={getSunucuRoute} />
       <Stack.Screen name="gunlukKadro" getComponent={getGunlukKadroRoute} />
       <Stack.Screen name="kadro" getComponent={getKadroRoute} />

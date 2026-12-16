@@ -12,7 +12,7 @@ import OyunBaslatPenceresi from "../components/OyunBaslat";
 import { ModKaro, ModIzgarasi, BolumBasligi } from "../components/ModKaro";
 import { gununModu } from "../lib/gununModu";
 // Online mod kimliği → günün modu grubu (2× XP rozeti için)
-const ONLINE_GRUP = { classic: "ortak", five: "five", xox: "xox", whoami: "kimbu", letter: "harf", letter2: "harf", cizgi: "ortak" };
+const ONLINE_GRUP = { classic: "ortak", five: "five", xox: "xox", whoami: "kimbu", letter: "harf", letter2: "harf", cizgi: "ortak", kombo: "ortak" };
 import { useEslesmeProfili } from "../lib/useEslesmeProfili";
 import { standartProfil } from "../lib/eslesmeProfili";
 import {
@@ -93,6 +93,8 @@ export const GAME_MODES = [
   { id: "cizgi", kisa: _t("Kulüpten kulübe en uzun çizgiyi çek"), ikon: "uzunCizgi", grup: "ortak", label: _t("Uzun Çizgi"), desc: _t("Aynı kulüp tahtası, aynı anda: ortak futbolcuyla kulüpten kulübe atla, en uzun çizgiyi çeken kazanır"), icon: "git-network", colorKey: "xox", rozet: _t("YENİ") },
   { id: "cizgi-4", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · 4×4"), desc: _t("Küçük tahta, 2,5 dakika"), icon: "git-network", colorKey: "xox" },
   { id: "cizgi-6", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · 6×6"), desc: _t("Büyük tahta, 3,5 dakika"), icon: "git-network", colorKey: "xox" },
+  { id: "kombo", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · Combo"), desc: _t("Yan yana kulüplerin hepsinde oynamış tek futbolcu"), icon: "git-network", colorKey: "xox" },
+  { id: "kombo-6", grup: "ortak", gizli: true, label: _t("Uzun Çizgi · Combo 6×6"), desc: _t("Büyük tahtada combo"), icon: "git-network", colorKey: "xox" },
   { id: "whoami", kisa: _t("Aynı masada ipucu düellosu"), ikon: "kimBu", grup: "bilgi", label: _t("Kim Bu Futbolcu?"), desc: _t("İpuçlarından gizli futbolcuyu bil"), icon: "help-circle", colorKey: "whoAmI" },
   { id: "letter", kisa: _t("Harfle başlayan futbolcuyu ilk sen bul"), ikon: "ilkHarf", grup: "bilgi", label: _t("İlk Harften Bul"), desc: _t("Harfle başlayan futbolcuyu bul"), icon: "text", colorKey: "letters" },
   { id: "letter2", kisa: _t("Harfleri siz seçin, yarış başlasın"), ikon: "harfiSenSec", grup: "bilgi", label: _t("Harfi Sen Seç"), desc: _t("Harfleri siz belirleyin, yarış başlasın"), icon: "create-outline", colorKey: "letters" },
@@ -102,7 +104,7 @@ const GRUPLAR = [
   { id: "bilgi", baslik: _t("Bilgi & Hız"), ikon: "bulb" },
 ];
 // Kulüp kimliği (allowedClubIds) gerektirmeyen modlar: kendi üreticileri var.
-const KULUPSUZ = new Set(["xox", "xox-ulke", "xox-basari", "xox-karma", "five", "cizgi", "cizgi-4", "cizgi-6"]);
+const KULUPSUZ = new Set(["xox", "xox-ulke", "xox-basari", "xox-karma", "five", "cizgi", "cizgi-4", "cizgi-6", "kombo", "kombo-6"]);
 // Hızlı Eşleş'te aranacak modlar: bu sürümün oynayabildiği bütün online modlar.
 const HIZLI_MODLAR = GAME_MODES.map((m) => m.id);
 // Lobideki bir mod kartının başlat sayfası için mod nesnesi (OyunBaslat biçimi).
@@ -123,8 +125,11 @@ const CIZGI_TURLER = [
   { mod: "cizgi-4", label: "4×4", alt: _t("Küçük tahta, 2,5 dakika") },
   { mod: "cizgi", label: "5×5", alt: _t("Standart tahta, 3 dakika (dereceli maçlar bununla)") },
   { mod: "cizgi-6", label: "6×6", alt: _t("Büyük tahta, 3,5 dakika") },
+  // Paket 50 — Combo (düz çizgide yan yana kulüplerin hepsinde oynamış tek futbolcu)
+  { mod: "kombo", label: _t("Combo"), alt: _t("Yan yana kulüplerin hepsinde oynamış tek futbolcu: uzun combo, çok puan (5×5)") },
+  { mod: "kombo-6", label: _t("Combo 6×6"), alt: _t("Büyük tahtada combo, 3,5 dakika") },
 ];
-const cizgiMi = (id) => typeof id === "string" && (id === "cizgi" || id.startsWith("cizgi-"));
+const cizgiMi = (id) => typeof id === "string" && (id === "cizgi" || id.startsWith("cizgi-") || id === "kombo" || id.startsWith("kombo-"));
 const _baslatOnbellek = new Map();   // aynı kart → aynı nesne (pencere her çizimde sıfırlanmasın)
 export function onlineBaslatModu(m) {
   if (!m) return null;

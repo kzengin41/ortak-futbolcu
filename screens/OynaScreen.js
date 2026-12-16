@@ -112,7 +112,7 @@ const MODES = [
     ikon: "uzunCizgi",   // components/ModIkon.js
     grup: "klasik",
     title: _t("Uzun Çizgi"),
-    desc: _t("Kulüp tahtasında kulüpten kulübe atla, en uzun çizgiyi çek"),
+    desc: _t("Kulüp tahtasında kulüpten kulübe atla, en uzun çizgiyi çek — ya da tek futbolcuyla combo yap"),
     kisa: _t("Kulüpten kulübe en uzun çizgi"),
     icon: "git-network",
     colorKey: "xox",
@@ -125,6 +125,12 @@ const MODES = [
       { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 5×5"), kisaLabel: "5×5", alt: _t("Tek başına, rekorunu kır"), params: { boy: 5 } },
       { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 4×4"), kisaLabel: "4×4", alt: _t("Küçük tahta, 2,5 dakika"), params: { boy: 4 } },
       { id: "uzunCizgi", rakip: "tek", label: _t("Antrenman · 6×6"), kisaLabel: "6×6", alt: _t("Büyük tahta, 3,5 dakika"), params: { boy: 6 } },
+      // Paket 50 (Kerem: "yan yana takımlardan aynısında oynamış adamı tek seferde
+      // combo yapacaksın") — düz çizgide yan yana kulüplerin hepsinde oynamış biri.
+      { id: "online", rakip: "online", label: _t("Combo 5×5"), kisaLabel: _t("Combo"), alt: _t("Yan yana kulüplerin hepsinde oynamış tek futbolcu: uzun combo, çok puan"), sekme: true, params: { mod: "kombo" } },
+      { id: "online", rakip: "online", label: _t("Combo 6×6"), kisaLabel: _t("Combo 6×6"), alt: _t("Büyük tahtada combo, 3,5 dakika"), sekme: true, params: { mod: "kombo-6" } },
+      { id: "kombo", rakip: "tek", label: _t("Combo · 5×5"), kisaLabel: _t("Combo"), alt: _t("Yan yana kulüplerin hepsinde oynamış tek futbolcu: uzun combo, çok puan"), params: { boy: 5 } },
+      { id: "kombo", rakip: "tek", label: _t("Combo · 6×6"), kisaLabel: _t("Combo 6×6"), alt: _t("Büyük tahtada combo, 3,5 dakika"), params: { boy: 6 } },
     ],
   },
   {
