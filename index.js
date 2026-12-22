@@ -15,6 +15,8 @@
 // Eskiden giriş `node_modules/expo/AppEntry.js` idi (package.json "main").
 // Artık burası; AppEntry'nin yaptığı tek şey registerRootComponent çağırmaktı,
 // o da aşağıda aynen yapılıyor.
+// Paket 52 — web uyumu (paylaş → panoya kopyala vb.); telefonda etkisiz.
+import "./lib/webUyum";
 import React, { useEffect, useState } from "react";
 import { View, Text } from "react-native";
 import { registerRootComponent } from "expo";

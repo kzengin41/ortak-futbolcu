@@ -1,6 +1,6 @@
 import { useEkran } from "../lib/ekran";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, PanResponder, View, StyleSheet, useWindowDimensions, Easing } from "react-native";
+import { Animated, PanResponder, View, StyleSheet, useWindowDimensions, Easing, Platform } from "react-native";
 import { createNavigatorFactory, useNavigationBuilder, TabRouter } from "@react-navigation/native";
 import { BottomTabBarHeightContext } from "@react-navigation/bottom-tabs";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -128,7 +128,9 @@ export const createKaydirmaliSekmeler = createNavigatorFactory(KaydirmaliSekmeNa
 
 const s = StyleSheet.create({
   kap: { flex: 1, backgroundColor: COLORS.bg },
-  sahne: { flex: 1, overflow: "hidden", backgroundColor: COLORS.bg },
+  // Paket 52 — web: "hidden" kutu tarayıcıda yine de kaydırılabiliyor (odak ya da
+  // scrollIntoView yan sekmeyi yarıya çekiyordu); "clip" hiç kaydırılmaz.
+  sahne: { flex: 1, overflow: Platform.OS === "web" ? "clip" : "hidden", backgroundColor: COLORS.bg },
   serit: { flex: 1, flexDirection: "row" },
   sayfa: { height: "100%", overflow: "hidden", backgroundColor: COLORS.bg },
 });

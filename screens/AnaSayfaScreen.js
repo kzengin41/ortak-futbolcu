@@ -8,6 +8,7 @@ import PressScale from "../components/ui/PressScale";
 import SoundPressable from "../components/SoundPressable";
 import TakimSorusuPenceresi from "../components/TakimSorusuPenceresi";
 import BilgiTestiPenceresi from "../components/BilgiTestiPenceresi";
+import WebIndirSeridi from "../components/WebIndirSeridi";
 import { GunlukOneriSatiri } from "../components/GunlukSatiri";
 import { useAppSettings } from "../lib/SettingsContext";
 import { ayarlardanProfil, profilEtiketi, etkinAyar } from "../lib/eslesmeProfili";
@@ -129,6 +130,8 @@ export default function AnaSayfaScreen({ onPlay, onCustomize, onAllModes, onDail
       {/* 4 Ekim 2026 — takım sorusundan hemen sonra bir kez: futbol bilgisi testi */}
       <BilgiTestiPenceresi otomatik />
       <ScrollView contentContainerStyle={styles.icerik} showsVerticalScrollIndicator={false}>
+        {/* Paket 52 — yalnız web: uygulamayı indir şeridi */}
+        <WebIndirSeridi />
         {/* Üst satır: seviye + seri */}
         <View style={styles.ust}>
           <View style={styles.seviyeSol}>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
+    <title>3-2-1: Bitir İşi</title>
+    <!-- Paket 52 — web sürümü: paylaşım önizlemesi, ana ekrana ekle simgesi ve
+         JS (~6 MB) inerken boş beyaz sayfa yerine koyu zeminde yükleniyor ekranı. -->
+    <meta name="description" content="Ortak futbolcuyu ilk sen bul! Türkçe futbol bilgi oyunu: Ortak Kulüp, XOX, Uzun Çizgi, Combo ve online maçlar." />
+    <meta property="og:title" content="3-2-1: Bitir İşi" />
+    <meta property="og:description" content="Ortak futbolcuyu ilk sen bul! Tarayıcıda hemen oyna ya da uygulamayı ücretsiz indir." />
+    <meta property="og:image" content="/ikon-512.png" />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#0B1620" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="3-2-1" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <style id="expo-reset">
+      html, body { height: 100%; background: #0B1620; margin: 0; }
+      body { overflow: hidden; }
+      #root { display: flex; height: 100%; flex: 1; }
+      #yukleniyor { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; color: #A9BACB; font: 600 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0B1620; }
+      #yukleniyor img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+      #yukleniyor .cubuk { width: 140px; height: 4px; border-radius: 2px; background: #1E2E3D; overflow: hidden; }
+      #yukleniyor .cubuk i { display: block; width: 40%; height: 100%; background: #7CFF5C; border-radius: 2px; animation: kay 1.1s ease-in-out infinite; }
+      @keyframes kay { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+    </style>
+  </head>
+  <body>
+    <noscript>3-2-1: Bitir İşi için JavaScript gerekli.</noscript>
+    <div id="yukleniyor"><img src="/ikon-192.png" alt="" /><div>3-2-1: Bitir İşi yükleniyor…</div><div class="cubuk"><i></i></div></div>
+    <div id="root"></div>
+    <script>
+      // React ilk kez çizince yükleniyor ekranını kaldır.
+      (function () {
+        var kok = document.getElementById("root");
+        var g = new MutationObserver(function () {
+          if (kok.childElementCount) { var y = document.getElementById("yukleniyor"); if (y) y.remove(); g.disconnect(); }
+        });
+        g.observe(kok, { childList: true });
+      })();
+    </script>
+  </body>
+</html>

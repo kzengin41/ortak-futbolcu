@@ -2305,5 +2305,8 @@
  "Yanındaki bir kareyi daha seç": "Pick one more square next to it",
  "Önce düz bir çizgide (satır, sütun ya da çapraz) yan yana kareleri seç — en az 2.": "First pick squares side by side in a straight line (row, column or diagonal) — at least 2.",
  "Sonra seçtiğin kulüplerin HEPSİNDE oynamış bir futbolcu yaz. Yalnız seçtiğin kareler sayılır: futbolcu yanındaki kulüpte de oynamış olsa, seçmediysen puanı yok.": "Then type a player who played for ALL the clubs you picked. Only picked squares count: if he also played for the next club but you didn't pick it, it scores nothing.",
- "Düz bir çizgide yan yana kareleri seç, sonra hepsinde oynamış bir futbolcu yaz; uzun combo çok puan getirir (4'lü combo 6 puan).": "Pick squares side by side in a straight line, then type a player who played for all of them; longer combos score more (a 4-combo is 6 points)."
+ "Düz bir çizgide yan yana kareleri seç, sonra hepsinde oynamış bir futbolcu yaz; uzun combo çok puan getirir (4'lü combo 6 puan).": "Pick squares side by side in a straight line, then type a player who played for all of them; longer combos score more (a 4-combo is 6 points).",
+ "Telefonda daha akıcı: uygulamayı ücretsiz indir": "Smoother on your phone: get the app for free",
+ "Uygulamayı indir": "Get the app",
+ "İNDİR": "GET"
 }

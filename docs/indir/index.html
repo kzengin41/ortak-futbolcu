@@ -40,7 +40,7 @@
 <main>
   <img class="ikon" src="ikon.png" alt="3-2-1: Bitir İşi">
   <h1>3-2-1: Bitir İşi</h1>
-  <p class="alt">Ortak futbolcuyu ilk sen bul. Ücretsiz.</p>
+  <p class="alt">Ortak futbolcuyu ilk sen bul. Ücretsiz — telefonda ya da tarayıcıda.</p>
 
   <div id="kodKutu" class="kod-kutu gizli">
     <div id="kodEtiket" class="kod-etiket">Oda kodu</div>
@@ -50,8 +50,8 @@
 
   <a id="ios" class="dugme ana" href="https://apps.apple.com/tr/app/id6824947179">&#63743; App Store'dan indir</a>
   <a id="android" class="dugme ana" href="https://play.google.com/store/apps/details?id=com.kerem.ortakfutbolcu">▶ Google Play'den indir</a>
+  <a id="web" class="dugme ikincil" href="https://bitir-isi.kzengin41.workers.dev/">🌐 İndirmeden tarayıcıda oyna</a>
 
-  <p id="yonNot" class="not gizli">Mağazaya yönlendiriliyorsun… Açılmazsa yukarıdaki düğmeye dokun.</p>
   <footer><a href="../">Gizlilik politikası</a></footer>
 </main>
 <script>
@@ -61,9 +61,9 @@
   var q = new URLSearchParams(location.search);
   var temiz = function (s) { return String(s || "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 24).toUpperCase(); };
   var TURLER = {
-    oda: ["Oda kodu", "Uygulamayı aç → Online → Kodla Katıl → bu kodu yaz."],
-    meydan: ["Meydan okuma kodu", "Uygulamayı aç → Online → Meydan Okuma → Kodu Gir."],
-    hk: ["Hayatta Kal kodu", "Uygulamayı aç → Oyna → Hayatta Kal → kodu gir."]
+    oda: ["Oda kodu", "Uygulamada ya da tarayıcıda: Online → Kodla Katıl → bu kodu yaz."],
+    meydan: ["Meydan okuma kodu", "Uygulamada ya da tarayıcıda: Online → Meydan Okuma → Kodu Gir."],
+    hk: ["Hayatta Kal kodu", "Uygulamada ya da tarayıcıda: Oyna → Hayatta Kal → kodu gir."]
   };
   var kodVar = false;
   for (var tur in TURLER) {
@@ -71,7 +71,7 @@
     if (!k) continue;
     document.getElementById("kodEtiket").textContent = TURLER[tur][0];
     document.getElementById("kod").textContent = k;
-    document.getElementById("kodNot").textContent = TURLER[tur][1] + " Uygulama yoksa önce indir.";
+    document.getElementById("kodNot").textContent = TURLER[tur][1];
     document.getElementById("kodKutu").classList.remove("gizli");
     kodVar = true;
     break;
@@ -82,11 +82,8 @@
   var iosA = document.getElementById("ios"), andA = document.getElementById("android");
   if (ios) { andA.className = "dugme ikincil"; andA.parentNode.insertBefore(iosA, andA); }
   else if (android) { iosA.className = "dugme ikincil"; iosA.parentNode.insertBefore(andA, iosA); }
-  // Kod yoksa telefonda doğrudan mağazaya git; kod varsa kullanıcı kodu görsün.
-  if (!kodVar && (ios || android)) {
-    document.getElementById("yonNot").classList.remove("gizli");
-    setTimeout(function () { location.href = (ios ? iosA : andA).href; }, 900);
-  }
+  // Paket 53 — web sürümü yayında: otomatik mağaza yönlendirmesi kaldırıldı;
+  // kullanıcı indirmek ile tarayıcıda oynamak arasında seçer.
 })();
 </script>
 </body>

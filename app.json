@@ -38,7 +38,16 @@
       ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "3-2-1: Bitir İşi",
+      "shortName": "3-2-1",
+      "description": "Ortak futbolcuyu ilk sen bul! Türkçe futbol bilgi oyunu: Ortak Kulüp, XOX, Uzun Çizgi, Combo ve online maçlar.",
+      "lang": "tr",
+      "themeColor": "#0B1620",
+      "backgroundColor": "#0B1620",
+      "display": "standalone",
+      "orientation": "portrait",
+      "bundler": "metro"
     },
     "plugins": [
       [
