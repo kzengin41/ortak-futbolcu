@@ -43,6 +43,7 @@ export default function OnlineMacSonu({
   const macSirasi = macNo || macSirasiBul(durum);
   return (
     <MacSonuKarti
+      reklamli={false}
       modAdi={modAdi}
       skorSen={skorSen}
       skorRakip={skorRakip}

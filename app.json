@@ -2,8 +2,8 @@
   "expo": {
     "name": "3-2-1: Bitir İşi",
     "slug": "ortak-futbolcu",
-    "version": "1.1.0",
-    "runtimeVersion": "1.0.0",
+    "version": "1.2.0",
+    "runtimeVersion": "1.2.0",
     "updates": {
       "url": "https://u.expo.dev/2f3d3e94-c554-4e05-9cda-fe6f752c1b08",
       "checkAutomatically": "ON_LOAD",
@@ -97,6 +97,17 @@
           "organization": "kont-studio",
           "project": "bitir-isi",
           "note": "SENTRY_AUTH_TOKEN yalnizca EAS ortam degiskeninde (Sensitive)."
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true,
+          "skAdNetworkItems": [
+            "cstr6suwn9.skadnetwork"
+          ]
         }
       ]
     ],

@@ -1,6 +1,6 @@
 # Gizlilik Politikası — 3-2-1: Bitir İşi
 
-**Son güncelleme:** 11 Ekim 2026
+**Son güncelleme:** 26 Aralık 2026
 
 Bu politika, **3-2-1: Bitir İşi** mobil uygulamasının hangi verileri topladığını,
 neden topladığını ve kimlerle paylaştığını anlatır. Uygulamayı kullanarak burada
@@ -13,8 +13,9 @@ Veri sorumlusu: Kerem Zengin — iletişim: **KontStudioApps@gmail.com**
 ## Kısaca
 
 Uygulama hesap açmadan da tamamen oynanabilir. Hesap açmak isteğe bağlıdır ve
-yalnızca ilerlemeni cihazlar arasında taşımak içindir. Reklam göstermiyoruz,
-verilerini reklam amaçlı kimseye satmıyoruz.
+yalnızca ilerlemeni cihazlar arasında taşımak içindir. Uygulama ücretsizdir ve
+**Google AdMob** reklamları gösterir; reklamlar kişiselleştirilmez, verilerini
+kimseye satmıyoruz.
 
 Ama tam olarak dürüst olmak gerekirse: **çevrimdışı modlarda bile** uygulama
 sunucumuza küçük bir kayıt gönderiyor ve **sesli cevap özelliğini kullanırsan
@@ -39,8 +40,8 @@ için).
 
 Kullanım verisi: uygulama açılışı, girilen ekranlar, oynanan mod ve sonucu
 (kazandı/kaybetti), online eşleşmenin kaç saniye sürdüğü ve uygulama sürümü bu
-anonim kimlikle sunucumuza yazılır. Konum, rehber, reklam kimliği gibi hiçbir
-kişisel bilgi eklenmez. **Ayarlar → Gelişmiş → "Kullanım verisi gönder"**
+anonim kimlikle sunucumuza yazılır. Bu kayda konum, rehber, reklam kimliği gibi
+hiçbir kişisel bilgi eklenmez. **Ayarlar → Gelişmiş → "Kullanım verisi gönder"**
 kapatılırsa kullanım verisi hiç gönderilmez.
 
 ### 1b. Online puan ve takma ad (herkese açık)
@@ -99,13 +100,35 @@ Raporlara adın, e-postan, hesap bilgilerin, IP adresin, ekran görüntüsü vey
 kaydı **eklenmez**. Bu raporlar reklam ya da kullanıcı takibi için kullanılmaz ve
 en geç 90 gün içinde silinir.
 
+### 6. Reklamlar
+
+Uygulamada **Google AdMob** reklamları gösterilir: isteyerek izlediğin ödüllü
+reklamlar ve bazı çevrimdışı maçların arasında çıkan geçiş reklamları. Online
+maçlarda reklam yoktur.
+
+Reklamı gösterebilmek, kaç kez gösterildiğini saymak ve sahte tıklamaları önlemek
+için Google şu verileri toplar: IP adresin (buradan yaklaşık konum tahmin
+edilebilir), cihazının reklam kimliği ve benzeri cihaz kimlikleri, gördüğün
+reklamlar ve onlarla etkileşimin, uygulama açılışları, çökme ve performans bilgisi.
+Google'dan yalnızca **kişiselleştirilmemiş** reklam isteriz: reklamlar ilgi
+alanlarına ya da başka uygulamalardaki geçmişine göre seçilmez. Adını, e-postanı,
+oyun ilerlemeni ve ses kaydını Google'a reklam için **göndermeyiz**.
+
+Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre'de reklamdan önce iznin sorulur;
+tercihini **Ayarlar → Gizlilik → "Reklam izin tercihleri"** satırından
+değiştirebilirsin. Google'ın verileri nasıl kullandığı:
+https://policies.google.com/technologies/partner-sites
+
+Hangi reklam teklifinin görüldüğü ve izlendiği, yukarıdaki kullanım verisinin bir
+parçası olarak sunucumuza da yazılır; "Kullanım verisi gönder" kapalıysa yazılmaz.
+
 ---
 
 ## Toplamadığımız veriler
 
-Konum bilgisi, rehber, çağrı kayıtları, SMS, diğer uygulamaların listesi, reklam
-kimliği ve benzeri hiçbir veriye erişmiyoruz. Üçüncü taraf reklam veya analiz
-izleyicisi kullanmıyoruz (yukarıdaki çökme raporları yalnızca hata ayıklama içindir).
+Kesin (GPS) konum, rehber, çağrı kayıtları, SMS ve diğer uygulamaların listesi gibi
+verilere erişmiyoruz. Yukarıda anlatılan Google AdMob dışında üçüncü taraf reklam
+ya da analiz izleyicisi kullanmıyoruz (çökme raporları yalnızca hata ayıklama içindir).
 
 ---
 
@@ -116,6 +139,7 @@ izleyicisi kullanmıyoruz (yukarıdaki çökme raporları yalnızca hata ayıkla
 | Supabase (AB) | Anonim kimlik, kullanım verisi, online puan ve takma ad, hesap bilgileri, oyun ilerlemesi, ses kaydı (geçici) | Sunucu ve veritabanı altyapısı |
 | OpenAI (ABD) | Ses kaydı | Sesi yazıya çevirmek |
 | Sentry (AB) | Çökme raporları (teknik bilgi) | Hataları bulup düzeltmek |
+| Google AdMob (ABD ve diğer ülkeler) | IP adresi, reklam kimliği ve cihaz kimlikleri, reklam etkileşimi, uygulama açılışı, çökme ve performans bilgisi | Reklam göstermek, ölçmek ve sahte tıklamayı önlemek |
 
 Bunun dışında hiç kimseyle veri paylaşmıyoruz, satmıyoruz, kiralamıyoruz.
 

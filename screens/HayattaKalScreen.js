@@ -15,6 +15,7 @@ import AnswerFeedback from "../components/AnswerFeedback";
 import EslesmeKarti from "../components/EslesmeKarti";
 import BilemedimDugmesi from "../components/BilemedimDugmesi";
 import Konfeti from "../components/Konfeti";
+import OdulluDugme from "../components/OdulluDugme";
 import { OyunUstCubugu } from "../components/MacCercevesi";
 import { PLAYERS } from "../lib/players";
 import { findMatchedPlayer, suggestPlayers, buildSuggestIndex, hizliEslesmeHazirla } from "../lib/gameEngine";
@@ -66,6 +67,9 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
   const [kacan, setKacan] = useState(null);       // { neden, cevaplar }
   const [rekor, setRekor] = useState({ skor: 0, puan: 0 });
   const [yeniRekor, setYeniRekor] = useState(false);
+  // Ödüllü reklamla bir kez +1 can (26 Aralık 2026). Değer = reklamdan önceki skor ve puan:
+  // meydan okuma kodu onu taşır, arkadaş 3 canla geçilebilir bir hedef görür.
+  const [ekCan, setEkCan] = useState(null);
   const [kutlama, setKutlama] = useState(null);   // "rekor" | "hedef" (oyun içi an)
   const kutlamaOlcek = useRef(new Animated.Value(0)).current;
   const inputRef = useRef(null);
@@ -118,6 +122,7 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
     setPuan(0);
     setKareler([]);
     setYeniRekor(false);
+    setEkCan(null);
     setKutlama(null);
     setFeedback(null);
     setTur(null);
@@ -183,6 +188,16 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
     turKur(turNo + 1);
   }
 
+  // Reklam açılırken "Sonucu gör"e basılmışsa oyun bitmiştir; ödül onu geri açmasın.
+  const fazRef = useRef(faz);
+  fazRef.current = faz;
+  function reklamCani() {
+    if (fazRef.current !== "kacti") return;
+    setEkCan({ skor, puan });
+    setCan(1);
+    turKur(turNo + 1);
+  }
+
   async function bitir() {
     setFaz("bitti");
     const r = await rekorYaz(skor, puan).catch(() => ({ onceki: rekor, yeni: false }));
@@ -200,8 +215,9 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
     setKodGirdi("");
   }
 
-  const benimKod = kodla({ tohum, skor });
-  const paylasim = paylasimMetni({ skor, puan, kod: benimKod, hedef });
+  const uc = ekCan || { skor, puan };   // üç canla ulaşılan sonuç
+  const benimKod = kodla({ tohum, skor: uc.skor });
+  const paylasim = paylasimMetni({ skor: uc.skor, puan: uc.puan, kod: benimKod, hedef });
   async function meydanOku() { try { await Share.share({ message: paylasimaEkle(paylasim, { tur: "hk", kod: benimKod }) }); } catch (e) {} }
 
   const canlar = (
@@ -307,6 +323,7 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
                 [_t("Puan (hız dahil)"), String(puan)],
                 ...(hedef != null ? [[_t("Hedef"), _t("{0} tur", [hedef])]] : []),
                 ...(hedef != null && yeniRekor ? [[_t("Kişisel rekor"), _t("yeni! {0} tur", [skor])]] : []),
+                ...(ekCan ? [[_t("Üç canla"), _t("{0} tur", [ekCan.skor])]] : []),
                 [_t("Ulaştığın zorluk"), `${tur ? tur.zorluk : 2}/10`],
               ],
             }}
@@ -319,7 +336,7 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
               <View style={s.kodKart}>
                 <Text style={s.kodKartBaslik}>{_t("MEYDAN OKU")}</Text>
                 <Text style={s.kodKartKod} selectable>{benimKod}</Text>
-                <Text style={s.kodKartAlt}>{_t("Bu kodla arkadaşın aynı soruları oynar ve {0} turunu geçmeye çalışır.", [skor])}</Text>
+                <Text style={s.kodKartAlt}>{_t("Bu kodla arkadaşın aynı soruları oynar ve {0} turunu geçmeye çalışır.", [uc.skor])}</Text>
                 <SoundPressable style={s.kodKartDugme} onPress={meydanOku} accessibilityLabel={_t("Arkadaşına gönder")}>
                   <Ionicons name="paper-plane" size={18} color={COLORS.ctaDark} />
                   <Text style={s.kodKartDugmeYazi}>{_t("ARKADAŞINA GÖNDER")}</Text>
@@ -436,6 +453,10 @@ export default function HayattaKalScreen({ kod: gelenKod, onExit, onExitSilent }
               </View>
             ))}
           </View>
+          {/* Meydan okumada yok: iki taraf da üç canla oynar. */}
+          {can <= 0 && hedef == null && !ekCan ? (
+            <OdulluDugme yer="hayattaKal" etiket={_t("REKLAM İZLE · 1 CANLA DEVAM ET")} onOdul={reklamCani} style={{ marginTop: SPACING.lg }} />
+          ) : null}
           <SoundPressable style={[s.basla, can <= 0 && { backgroundColor: COLORS.cta }]} onPress={devam}>
             <Text style={[s.baslaYazi, can <= 0 && { color: COLORS.ctaDark }]}>{can <= 0 ? _t("SONUCU GÖR") : _t("DEVAM · {0} can kaldı", [can])}</Text>
           </SoundPressable>

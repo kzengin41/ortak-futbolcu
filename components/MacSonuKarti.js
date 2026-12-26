@@ -13,6 +13,7 @@ import PlayerPhoto from "./PlayerPhoto";
 import MatchSummary from "./MatchSummary";
 import { COLORS, SPACING, RADIUS } from "../lib/theme";
 import { gorevOlayi } from "../lib/dailyGoals";
+import { gecisReklami, macSayildi } from "../lib/reklam";
 
 // ============================================================================
 // MAÇ SONU KARTI — 4 Ekim 2026
@@ -49,7 +50,19 @@ export default function MacSonuKarti({
   rovansPasif = false, menuEtiketi = _t("Menüye dön"),
   // Paket 46 — mod kendi paylaşım metnini verebilir (Hayatta Kal: meydan okuma kodu).
   paylasimMetni = null,
+  // 26 Aralık 2026 — maç arası reklam: karttan çıkarken (rövanş / menü). Online maçta kapalı.
+  reklamli = true,
 }) {
+  const cikiliyor = useRef(false);
+  useEffect(() => { if (reklamli) macSayildi().catch(() => {}); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  async function reklamdanSonra(isle) {
+    if (!isle || cikiliyor.current) return;
+    if (reklamli) {
+      cikiliyor.current = true;
+      try { await gecisReklami(); } finally { cikiliyor.current = false; }
+    }
+    isle();
+  }
   // kazanan: "sen" | "rakip" | "berabere" — skordan çıkmayan sonuçlar için (XOX: üçlü sıra).
   // kareSatir: kareleri satırlara böl (XOX tahtası 3×3).
   // solo: { puan, rekor, yeniRekor, baslik?, satirlar: [[etiket, değer], ...] } — tek
@@ -174,7 +187,7 @@ export default function MacSonuKarti({
       {modeId ? <MatchSummary modeId={modeId} kazanildi={kazandin} kazanilanXp={kazanilanXp} /> : null}
 
       <View style={s.dugmeler}>
-        <SoundPressable style={[s.rovans, rovansPasif && s.rovansPasif]} onPress={rovansPasif ? undefined : onRovans} disabled={rovansPasif}>
+        <SoundPressable style={[s.rovans, rovansPasif && s.rovansPasif]} onPress={rovansPasif ? undefined : () => reklamdanSonra(onRovans)} disabled={rovansPasif}>
           <Ionicons name={rovansPasif ? "hourglass-outline" : "refresh"} size={18} color={rovansPasif ? COLORS.textMuted : COLORS.accentDark} />
           <Text style={[s.rovansYazi, rovansPasif && { color: COLORS.textMuted, fontSize: 14 }]} numberOfLines={1} adjustsFontSizeToFit>{rovansEtiketi}</Text>
         </SoundPressable>
@@ -183,7 +196,7 @@ export default function MacSonuKarti({
           <Text style={s.paylasYazi}>{_t("Paylaş")}</Text>
         </SoundPressable>
       </View>
-      <SoundPressable onPress={onMenu} style={s.menu}>
+      <SoundPressable onPress={() => reklamdanSonra(onMenu)} style={s.menu}>
         <Text style={s.menuYazi}>{menuEtiketi}</Text>
       </SoundPressable>
     </View>

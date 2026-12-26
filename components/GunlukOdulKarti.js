@@ -3,11 +3,13 @@ import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import PlayerPhoto from "./PlayerPhoto";
 import { COLORS, RADIUS } from "../lib/theme";
-import { gunlukOdulAl } from "../lib/gunlukOdul";
+import { gunlukOdulAl, ekOyuncuDurumu, ekOyuncuAl } from "../lib/gunlukOdul";
+import OdulluDugme from "./OdulluDugme";
 import { nadirlik, paketSirasi } from "../lib/nadirlik";
 import KartPaketi from "./KartPaketi";
 import SoundPressable from "./SoundPressable";
 import { Ionicons } from "@expo/vector-icons";
+import { gunAnahtari } from "../lib/dailyPuzzle";
 
 // ============================================================================
 // GÜNLÜK ÖDÜL KARTI — Paket 44. Günlük oyunun sonuç ekranına konur; oyun
@@ -35,12 +37,16 @@ function OyuncuSatiri({ adlar }) {
 export default function GunlukOdulKarti({ oyun, oran, hazir = true }) {
   const [odul, setOdul] = useState(null);
   const [paketAcik, setPaketAcik] = useState(false);
+  const [ek, setEk] = useState(null);   // ödüllü reklamın futbolcusu: { ad, alindi, tarih }
   useEffect(() => {
     if (!hazir) return;
     let iptal = false;
     gunlukOdulAl(oyun, oran).then((o) => {
       if (iptal) return;
       setOdul(o);
+      // Tarih teklifle birlikte tutulur: reklam gece yarısını aşarsa ödül kaybolmasın.
+      const tarih = gunAnahtari();
+      ekOyuncuDurumu(oyun, tarih).then((e) => { if (!iptal && e) setEk({ ...e, tarih }); }).catch(() => {});
       // İlk kez kazanıldıysa paket kendiliğinden açılır (sonuç ekranı otursun diye kısa gecikme).
       if (o && o.yeni && [...(o.oyuncular || []), ...((o.hepsi && o.hepsi.oyuncular) || [])].length) setTimeout(() => { if (!iptal) setPaketAcik(true); }, 900);
     }).catch(() => {});
@@ -66,6 +72,18 @@ export default function GunlukOdulKarti({ oyun, oran, hazir = true }) {
           <Ionicons name="gift" size={16} color={COLORS.ctaDark} />
           <Text style={s.paketDugmeYazi}>{odul.yeni ? _t("KART PAKETİ · {0} KART", [paketteki.length]) : _t("Paketi tekrar aç")}</Text>
         </SoundPressable>
+      ) : null}
+      {ek && ek.alindi ? (
+        <>
+          <Text style={s.alt}>{_t("Reklam ödülün:")}</Text>
+          <OyuncuSatiri adlar={[ek.ad]} />
+        </>
+      ) : ek ? (
+        <OdulluDugme
+          yer="gunlukOdul"
+          etiket={_t("REKLAM İZLE · {0} koleksiyonuna eklensin", [ek.ad])}
+          onOdul={() => ekOyuncuAl(oyun, ek.tarih).then((ad) => { if (ad) setEk({ ...ek, alindi: true }); }).catch(() => {})}
+        />
       ) : null}
       <KartPaketi
         gorunur={paketAcik}

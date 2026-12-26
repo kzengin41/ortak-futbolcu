@@ -1,6 +1,6 @@
 import { _t, yerel, dil, DILLER } from "../lib/dil";
 import React, { useEffect, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, Switch, Image, LayoutAnimation, Modal } from "react-native";
+import { View, Text, StyleSheet, ScrollView, Switch, Image, LayoutAnimation, Modal, Pressable } from "react-native";
 import GameBackground from "../components/GameBackground";
 import SoundPressable from "../components/SoundPressable";
 import { Ionicons } from "@expo/vector-icons";
@@ -22,6 +22,7 @@ import {
 
 import { COLORS, PALETLER, saydam, vurguZemini, SPACING } from "../lib/theme";
 import { ARKAPLANLAR, ARKAPLAN_SECENEKLERI, arkaplanAnahtari, SahaDeseni } from "../components/GameBackground";
+import { izinTercihiGerekli, izinTercihiAc } from "../lib/reklam";
 import TemaOlusturucu from "../components/TemaOlusturucu";
 import { uygulamayiYenile } from "../lib/temaYenile";
 import { guncellemeBilgisi, guncellemeDenetle, yenidenBaslat } from "../lib/guncelleme";
@@ -42,6 +43,8 @@ export default function SettingsScreen({ onBack }) {
   const { settings, setSetting } = useAppSettings();
   const genelProfil = ayarlardanProfil(settings);
   const [profilAcik, setProfilAcik] = useState(false);
+  const [reklamIzni, setReklamIzni] = useState(false);   // yalnız izin düzenlemesi olan ülkelerde
+  useEffect(() => { izinTercihiGerekli().then(setReklamIzni).catch(() => {}); }, []);
   const [testAcik, setTestAcik] = useState(false);
   const [acik, setAcik] = useState(null);   // açık satırın kimliği (tek seferde bir tane)
   const ac = (id) => {
@@ -341,6 +344,11 @@ export default function SettingsScreen({ onBack }) {
               deger={settings.olcum !== false}
               onDegis={(val) => setSetting("olcum", val)}
             />
+            {reklamIzni ? (
+              <Pressable onPress={izinTercihiAc} style={{ paddingVertical: 12 }} accessibilityRole="button">
+                <Text style={{ color: COLORS.accent, fontSize: 14, fontWeight: "800" }}>{_t("Reklam izin tercihleri")}</Text>
+              </Pressable>
+            ) : null}
           </Satir>
           {/* 5 Ekim 2026 — OTA güncellemesinin gelip gelmediği buradan görülür (lib/guncelleme.js) */}
           <Satir id="surum" ikon="information-circle" ad={_t("Sürüm")} ozet={guncellemeBilgisi().runtime || ""} acik={acik} ac={ac}>

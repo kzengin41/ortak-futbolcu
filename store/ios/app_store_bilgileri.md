@@ -42,7 +42,7 @@ Kopyala-yapıştır için hazır alanlar. Sıra, App Store Connect'teki ekranlar
 
 **Tanıtım metni (170):**
 ```
-İki takım, tek ortak futbolcu! Kim Bu, XOX, 5 Kulüp ve online düellolarla futbol bilgini test et. Her gün yeni bulmaca, reklamsız.
+İki takım, tek ortak futbolcu! Kim Bu, XOX, 5 Kulüp ve online düellolarla futbol bilgini test et. Her gün yeni bulmaca.
 ```
 
 **Açıklama:** Play Store'daki uzun açıklamanın aynısı (aşağıda).
@@ -93,7 +93,7 @@ Bildiğin her futbolcu ansiklopedine eklenir. Seviye atla, rozet topla, günlük
 ▸ SANA GÖRE AYARLANIR
 Kısa bir seviye testiyle zorluk sana göre başlar. Sadece Süper Lig mi, Şampiyonlar Ligi mi, tüm dünya mı — kapsamı sen seç; tuttuğun takım daha sık çıksın. Takımının renklerinde tema da var.
 
-Hesap açmak zorunlu değil. Reklam yok. Oyun içi satın alma yok.
+Hesap açmak zorunlu değil. Uygulama ücretsiz: maç aralarında reklam çıkabilir, online maçlarda reklam yok. Oyun içi satın alma yok.
 
 Futbol bilginle övünüyorsan, bu oyun onu ölçmek için var.
 ```
@@ -115,7 +115,7 @@ Microphone: used only when the player taps the mic button to say a player's name
 
 Online modes match two real players. Players appear only as "Rakip" (opponent) during matches; the optional nickname shown in the league table is checked against a profanity filter on the server.
 
-There are no ads, no in-app purchases and no tracking.
+Ads: Google AdMob, non-personalized only. Rewarded ads are optional (one extra life in "Hayatta Kal", one bonus footballer card in the daily reward). Interstitials can appear only between offline matches, never in the first 5 matches and never in online matches. No in-app purchases. No tracking: the app does not use the App Tracking Transparency prompt and does not access the IDFA.
 ```
 
 ---
@@ -128,7 +128,7 @@ Hepsine **Yok / Hayır** — yalnızca şunlar farklı:
 |---|---|
 | Kullanıcı tarafından oluşturulan içerik | **Evet** (online takma ad) |
 | Mesajlaşma / sohbet | Hayır |
-| Reklam | Hayır |
+| Reklam | **Evet** (1.2.0'dan itibaren, Google AdMob) |
 | Kumar / şans oyunu, ödüllü yarışma | Hayır |
 | Sınırsız web erişimi | Hayır |
 | Yaş doğrulama / ebeveyn denetimi | Hayır |
@@ -140,7 +140,7 @@ Beklenen sonuç: düşük yaş sınırı (4+ / 9+ civarı; UGC nedeniyle Apple d
 ## 7. Uygulama gizliliği (App Privacy — "veri etiketleri")
 
 - Gizlilik politikası URL'si: yukarıdaki adres
-- **İzleme (Tracking): Hayır** — hiçbir veri izleme için kullanılmıyor.
+- **İzleme (Tracking): Hayır** — yalnız kişiselleştirilmemiş reklam istenir, IDFA okunmaz ve izleme izni (ATT) sorulmaz. Kişiselleştirilmiş reklama geçilirse bu cevap **Evet** olur ve izin penceresi gerekir.
 
 | Veri türü | Toplanıyor mu | Kullanıcıya bağlı mı | Amaç |
 |---|---|---|---|
@@ -153,8 +153,17 @@ Beklenen sonuç: düşük yaş sınırı (4+ / 9+ civarı; UGC nedeniyle Apple d
 | Teşhis → **Kilitlenme verileri** | Evet | Hayır | Uygulama işlevi |
 | Teşhis → **Performans verileri** | Evet | Hayır | Uygulama işlevi |
 | Teşhis → **Diğer teşhis verileri** | Evet | Hayır | Uygulama işlevi |
+| Konum → **Yaklaşık konum** (AdMob, IP'den) | Evet (1.2.0) | Hayır | Üçüncü taraf reklamcılığı |
+| Tanımlayıcılar → **Cihaz kimliği** (AdMob) | Evet (1.2.0) | Hayır | Üçüncü taraf reklamcılığı, Analiz |
+| Kullanım verileri → **Reklam verileri** (AdMob) | Evet (1.2.0) | Hayır | Üçüncü taraf reklamcılığı, Analiz |
+| Kullanım verileri → **Ürün etkileşimi** (AdMob) | yukarıdaki satıra ekle (1.2.0) | — | Üçüncü taraf reklamcılığı |
+| Teşhis → **Kilitlenme / Performans verileri** (AdMob) | yukarıdaki satırlara ekle (1.2.0) | — | Üçüncü taraf reklamcılığı, Analiz |
 
-Diğer tüm türler (konum, kişiler, sağlık, finans, tarama geçmişi, arama geçmişi, hassas bilgiler, reklam verileri, cihaz kimliği vb.): **Toplanmıyor**.
+AdMob satırları Google'ın açıklamasına göre: https://developers.google.com/admob/ios/privacy/data-disclosure
+Google performans verisini "kullanıcıyla ilişkili" sayıyor; formda "Kullanıcıya bağlı mı"
+sorusunda emin değilsen **Evet** seç (temkinli cevap).
+
+Diğer tüm türler (kesin konum, kişiler, sağlık, finans, tarama geçmişi, arama geçmişi, hassas bilgiler vb.): **Toplanmıyor**.
 
 ---
 

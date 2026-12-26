@@ -105,7 +105,8 @@ ama hesap açmak zorunlu değil, oyunun tamamı hesapsız oynanabilir.
 Sadece Süper Lig mi, sadece Şampiyonlar Ligi mi, yoksa dünyanın her yerinden mi?
 Her modda soruların hangi liglerden geleceğini seçebilirsin.
 
-Reklam yok. Oyun içi satın alma yok.
+Ücretsiz. Oyunu sürdürmek için maç aralarında reklam çıkabilir, online maçlarda
+reklam yok. Oyun içi satın alma yok.
 
 Futbol bilginle övünüyorsan, bu oyun onu ölçmek için var.
 ```
@@ -178,7 +179,7 @@ cevapları:
 | Konum paylaşımı | Hayır |
 | Kullanıcının kişisel bilgisi üçüncü taraflarla paylaşılıyor mu? | **Evet** — ses kaydı yazıya çevrilmek üzere OpenAI'ye gönderiliyor |
 | Dijital satın alma | Hayır |
-| Reklam | Hayır |
+| Reklam | **Evet** (AdMob: ödüllü + maç arası; 1.2.0'dan itibaren) |
 
 Beklenen sonuç: **PEGI 3 / ESRB Everyone**, "Kullanıcı Etkileşimi" uyarısıyla.
 Play mağaza kaydında yine de 13+ hedeflemek mantıklı: online eşleşme var ve
@@ -202,6 +203,10 @@ kodda gerçekten ne olduğuna bakarak dolduruldu:
 | Kullanıcı kimlikleri → **Kullanıcı kimliği** (anonim oturum kimliği) | Evet (Paket 23) | Hayır | Zorunlu | Uygulama işlevselliği (online puan) |
 | Uygulama etkileşimi (açılış, ekran, oynanan mod, sonuç) | Evet (Paket 23, `olaylar` tablosu) | Hayır | **İsteğe bağlı** (Ayarlar → Gelişmiş → Kullanım verisi gönder) | Analiz |
 | Oyun içi kimlik: takma ad + online puan | Evet | Hayır (diğer oyunculara liderlikte görünür) | İsteğe bağlı (yalnız dereceli maç oynayan) | Uygulama işlevselliği |
+| Yaklaşık konum (IP adresinden) | Evet (AdMob, 1.2.0) | **Evet — Google** | Zorunlu | Reklamcılık veya pazarlama, analiz, dolandırıcılığı önleme |
+| Uygulama etkileşimi (AdMob: açılış, dokunma, reklam görüntüleme) | Evet (AdMob, 1.2.0) | **Evet — Google** | Zorunlu | Reklamcılık veya pazarlama, analiz, dolandırıcılığı önleme |
+| Kilitlenme günlükleri ve teşhis (AdMob) | Evet (AdMob, 1.2.0) | **Evet — Google** | Zorunlu | Reklamcılık veya pazarlama, analiz, dolandırıcılığı önleme |
+| Cihaz veya diğer kimlikler (AdMob: reklam kimliği, uygulama kümesi kimliği) | Evet (AdMob, 1.2.0) | **Evet — Google** | Zorunlu | Reklamcılık veya pazarlama, analiz, dolandırıcılığı önleme |
 | Hata/kullanıcı bildirimi metni | Evet | Hayır | İsteğe bağlı | Uygulama işlevselliği |
 | Uygulama bilgileri ve performans → **Kilitlenme günlükleri** | Evet (Sentry, 29 Eylül 2026) | Hayır* | Zorunlu | Analiz |
 | Uygulama bilgileri ve performans → **Teşhis** | Evet (Sentry: cihaz modeli, OS, sürüm) | Hayır* | Zorunlu | Analiz |
@@ -209,6 +214,15 @@ kodda gerçekten ne olduğuna bakarak dolduruldu:
 \* Google'ın tanımında, veriyi senin adına işleyen hizmet sağlayıcıya (Sentry,
 Supabase) göndermek "paylaşım" sayılmıyor. OpenAI satırı ise temkinli olarak
 "paylaşılıyor" işaretli bırakıldı.
+
+AdMob satırları Google'ın kendi açıklamasından:
+https://developers.google.com/admob/android/privacy/play-data-disclosure
+Formda aynı veri türü iki satırda geçiyorsa (ör. cihaz kimliği) tek satırda iki
+amacı da işaretle ve "paylaşılıyor"u seç.
+
+**1.2.0 ile Play Console'da ayrıca:** Uygulama içeriği → **Reklamlar: Evet**;
+Uygulama içeriği → **Reklam kimliği: Evet** (amaç: reklamcılık, analiz, dolandırıcılığı
+önleme). İçerik derecelendirme anketi reklam cevabıyla yeniden doldurulur.
 
 Ek cevaplar:
 - **Veriler aktarım sırasında şifreleniyor mu?** Evet (tamamı HTTPS).

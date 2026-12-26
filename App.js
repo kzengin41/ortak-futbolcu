@@ -606,6 +606,8 @@ function AppContent() {
       }
     } catch (e) {}
   };
+  // 26 Aralık 2026 — reklam: karşılamayı bitirmiş oyuncuda, açılıştan sonra (izin ekranı → yükleme).
+  useEffect(() => { if (initialRouteName === "mainTabs") require("./lib/reklam").reklamBaslat(); }, [initialRouteName]);
   const playWhistle = useWhistleSound();
   useBackgroundAmbience(); // arka planda durmadan çalan tribün sesi — ayar açıkken otomatik başlar
 

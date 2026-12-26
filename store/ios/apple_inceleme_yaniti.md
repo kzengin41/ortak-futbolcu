@@ -7,6 +7,9 @@ Bu dosyada üç parça var:
 
 `<…>` ile işaretli yerleri kendin doldur.
 
+> **1.2.0'dan itibaren reklam var (AdMob).** Bu yanıt 1.1.0 içindir. Yeni sürümde C bölümündeki
+> "No ads" satırını kullanma; notu `app_store_bilgileri.md` 5. bölümden al.
+
 ---
 
 ## A. Ekran kaydı senaryosu (3–5 dakika)
